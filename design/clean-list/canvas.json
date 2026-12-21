@@ -1,0 +1,129 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-20T19:58:40Z"
+ },
+ "title": "Workout app – Clean list prototype",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Start here: working prototype",
+   "is_interactive": true
+  },
+  "s1-session.dc.html": {
+   "x": 630,
+   "y": 0,
+   "w": 390,
+   "h": 2030,
+   "title": "Session, with info buttons",
+   "is_interactive": true
+  },
+  "s2-muscles.dc.html": {
+   "x": 1100,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Muscles in the whole workout",
+   "is_interactive": true
+  },
+  "s3-exercise.dc.html": {
+   "x": 1570,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Muscles in one exercise",
+   "is_interactive": true
+  },
+  "s4-replace.dc.html": {
+   "x": 2040,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Replace or remove",
+   "is_interactive": true
+  },
+  "s8-add.dc.html": {
+   "x": 2510,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Add exercise",
+   "is_interactive": true
+  },
+  "s5-finish.dc.html": {
+   "x": 1100,
+   "y": 1290,
+   "w": 390,
+   "h": 844,
+   "title": "Finish and save",
+   "is_interactive": true
+  },
+  "s6-saved.dc.html": {
+   "x": 1570,
+   "y": 1290,
+   "w": 390,
+   "h": 844,
+   "title": "Saved workouts",
+   "is_interactive": true
+  },
+  "s7-preview.dc.html": {
+   "x": 2040,
+   "y": 1290,
+   "w": 390,
+   "h": 844,
+   "title": "Pick a saved workout",
+   "is_interactive": true
+  },
+  "Figure.dc.html": {
+   "x": 0,
+   "y": 1290,
+   "w": 326,
+   "h": 322,
+   "title": "Muscle figure"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "s1-session.dc.html",
+  "s2-muscles.dc.html",
+  "s3-exercise.dc.html",
+  "s4-replace.dc.html",
+  "s8-add.dc.html",
+  "s5-finish.dc.html",
+  "s6-saved.dc.html",
+  "s7-preview.dc.html",
+  "Figure.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 1100,
+   "y": -300,
+   "text": "Muscle info",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "t2": {
+   "x": 1100,
+   "y": 990,
+   "text": "Saved workouts",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "t3": {
+   "x": 2040,
+   "y": -300,
+   "text": "Add, replace, remove",
+   "kind": "title1",
+   "maxW": 860
+  }
+ },
+ "designSystems": []
+}

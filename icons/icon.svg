@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- Source of the Home Screen icon. The PNG files next to it are this drawing at 180, 192 and 512 pixels. -->
+<rect width="512" height="512" fill="#0062CC"/>
+<g fill="#FFFFFF">
+<rect x="150" y="238" width="212" height="36" rx="10"/>
+<rect x="112" y="170" width="52" height="172" rx="16"/>
+<rect x="348" y="170" width="52" height="172" rx="16"/>
+<rect x="68" y="204" width="40" height="104" rx="14"/>
+<rect x="404" y="204" width="40" height="104" rx="14"/>
+</g>
+</svg>

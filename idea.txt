@@ -1,0 +1,15 @@
+- workout app
+- intended for working out 3 times a week
+- Select area to work out today (for example legs, chest/triceps, back/biceps)
+- give a random program (4-5 exercises) that makes sense. This is so it is never boring to go workout, it is different (alternatively we could give the
+option to choose between 5 predetermined programs consisting of 4-5 exercises that you can select yourself). For example: selecting to workout back -> 
+app/program makes a training session with 4-5 exercises of back that makes sense to workout together (make it well rounded according to research). 
+- Under each exercise it should make 3 sets. here the user types kilo and repetition they make. 
+- The program should keep persistence, so next time an exercise the user has already made, then it shows the exact kilo and reps the user did last time, 
+this is to combat the "I forgot how much kilo I used last time", and to track progressive overload.
+- If there's an exercise we don't like, then you can press it, and select "replace with" just like that app https://apps.apple.com/us/app/fitbod-workout-gym-planner/id1041517543
+
+- Application for iPhone (or maybe web-based is better?) The app is only for myself and my girlfriend, so we won't upload it to Appstore. 
+- It needs to be accessible without me having my computer turned on, and if my iphone is on 5g.
+- The data needs to be saved "safe" meaning no catche, i want to track this for multiple years so it needs to be saved properly. 
+- It would be good if it could load offline, if in gym basement and no internet. 

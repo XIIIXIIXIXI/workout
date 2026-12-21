@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout app prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: {{h}}px; position: relative; overflow: hidden; background: #F2F2F7; font-family: Inter, system-ui, sans-serif; color: #1C1C1E">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<main style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; padding: 48px 16px 28px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #636366; text-transform: uppercase; letter-spacing: 0.04em">Sunday 20 December</p>
+<h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em">Today</h1>
+</header>
+<section style="background: #FFFFFF; border-radius: 16px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #0062CC; text-transform: uppercase; letter-spacing: 0.04em">{{card.eyebrow}}</p>
+<h2 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">{{card.title}}</h2>
+<p style="margin: 0; font-size: 15px; color: #636366">{{card.sub}}</p>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45">{{card.reason}}</p>
+<button onClick="{{card.go}}" style="height: 50px; border: 0; border-radius: 12px; background: #0062CC; color: #FFFFFF; font: 600 17px Inter, system-ui, sans-serif; cursor: pointer">{{card.button}}</button>
+</section>
+<sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openSaved}}" style="flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 8px 14px 8px 16px; border: 0; border-radius: 12px; background: #FFFFFF; color: #1C1C1E; font: 400 17px Inter, system-ui, sans-serif; text-align: left; cursor: pointer">
+<svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="#0062CC" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 2h14v18l-7-5-7 5z"></path></svg>
+<span style="flex: 1">Saved workouts</span>
+<span style="font-size: 17px; color: #636366">{{savedCount}}</span>
+<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg>
+</button>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; padding: 0 16px; font-size: 13px; font-weight: 600; color: #636366; text-transform: uppercase; letter-spacing: 0.04em">Or choose another area</h2>
+<div style="background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
+<sc-for list="{{others}}" as="a" hint-placeholder-count="3">
+<button onClick="{{a.go}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; box-sizing: border-box; padding: 10px 14px 10px 16px; border: 0; border-top: {{a.line}}; background: none; color: #1C1C1E; font: 400 17px Inter, system-ui, sans-serif; text-align: left; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span>{{a.name}}</span><span style="font-size: 13px; font-weight: 500; line-height: 1.35; color: {{a.tone}}">{{a.status}}</span></span>
+<span style="font-size: 15px; color: #636366; white-space: nowrap">{{a.ago}}</span>
+<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+<p style="margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: #636366">Areas with tired muscles are skipped in the suggestion. You can still pick them.</p>
+</section>
+</sc-if>
+<sc-if value="{{busy}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{discard}}" style="flex: none; height: 50px; border: 0; border-radius: 12px; background: #FFFFFF; color: #C4221A; font: 500 17px Inter, system-ui, sans-serif; cursor: pointer">{{discardText}}</button>
+</sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{isSession}}" hint-placeholder-val="{{ false }}">
+<main style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; padding: 44px 16px 36px; display: flex; flex-direction: column; gap: 12px">
+<nav style="flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+<button onClick="{{goHome}}" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; color: #0062CC; font: 400 17px Inter, system-ui, sans-serif; cursor: pointer"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7"></path></svg>Today</button>
+<span style="font-size: 15px; color: #636366">{{ses.progress}}</span>
+</nav>
+<header style="flex: none; display: flex; align-items: center; gap: 10px; margin-bottom: 4px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em">{{ses.title}}</h1>
+<p style="margin: 0; font-size: 15px; color: #636366">{{ses.sub}}</p>
+</div>
+<button onClick="{{ses.info}}" aria-label="Show the muscles in this workout" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #FFFFFF; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.4v.1"></path></svg></button>
+</header>
+<sc-for list="{{ses.items}}" as="x" hint-placeholder-count="5">
+<section style="flex: none; background: #FFFFFF; border-radius: 14px; padding: 12px 16px 4px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; min-width: 0"><h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25">{{x.name}}</h2><p style="margin: 3px 0 0; font-size: 13px; color: #636366">{{x.sub}}</p></div>
+<button onClick="{{x.info}}" aria-label="{{x.infoLabel}}" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: #F2F2F7; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.4v.1"></path></svg></button>
+<button onClick="{{x.swap}}" aria-label="{{x.swapLabel}}" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: #F2F2F7; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"></path></svg></button>
+</div>
+<sc-if value="{{x.hint}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 2px 0; background: {{x.hintBg}}; border-radius: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.35">{{x.hint}} <strong style="color: #0062CC; font-weight: 600">{{x.hintBold}}</strong></p>
+</sc-if>
+<table style="width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 15px; text-align: center">
+<thead><tr style="font-size: 12px; color: #636366; text-transform: uppercase; letter-spacing: 0.03em"><th scope="col" style="width: 12%; padding: 6px 0; font-weight: 600">Set</th><th scope="col" style="width: 32%; padding: 6px 0; font-weight: 600">Previous</th><th scope="col" style="width: 22%; padding: 6px 0; font-weight: 600">kg</th><th scope="col" style="width: 20%; padding: 6px 0; font-weight: 600">Reps</th><th scope="col" style="width: 14%; padding: 6px 0; font-weight: 600">Done</th></tr></thead>
+<tbody>
+<sc-for list="{{x.sets}}" as="s" hint-placeholder-count="3">
+<tr style="background: {{s.bg}}">
+<th scope="row" style="padding: 4px 0; font-weight: 400; border-top: 1px solid #E5E5EA">{{s.n}}</th>
+<td style="padding: 4px 0; border-top: 1px solid #E5E5EA; color: #545458; font-variant-numeric: tabular-nums">{{s.prev}}</td>
+<td style="padding: 4px 3px; border-top: 1px solid #E5E5EA"><input inputmode="decimal" aria-label="{{s.kgLabel}}" value="{{s.kg}}" onChange="{{s.setKg}}" readonly="{{s.done}}" style="box-sizing: border-box; width: 100%; height: 44px; border: 0; border-radius: 8px; text-align: center; font: 600 17px Inter, system-ui, sans-serif; color: #1C1C1E; background: {{s.inBg}}; box-shadow: {{s.kgRing}}"></td>
+<td style="padding: 4px 3px; border-top: 1px solid #E5E5EA"><input inputmode="numeric" aria-label="{{s.repsLabel}}" value="{{s.reps}}" onChange="{{s.setReps}}" readonly="{{s.done}}" style="box-sizing: border-box; width: 100%; height: 44px; border: 0; border-radius: 8px; text-align: center; font: 600 17px Inter, system-ui, sans-serif; color: #1C1C1E; background: {{s.inBg}}; box-shadow: {{s.repsRing}}"></td>
+<td style="padding: 4px 0; border-top: 1px solid #E5E5EA"><button onClick="{{s.toggle}}" aria-label="{{s.doneLabel}}" aria-pressed="{{s.done}}" style="width: 44px; height: 44px; margin: 0 auto; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{s.ckLine}}; background: {{s.ckBg}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<div style="display: flex; margin-top: -6px; border-top: 1px solid #E5E5EA">
+<sc-if value="{{x.canRemove}}" hint-placeholder-val="{{ false }}"><button onClick="{{x.removeSet}}" style="flex: 1; height: 44px; border: 0; background: none; color: #636366; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer">Remove set</button></sc-if>
+<button onClick="{{x.addSet}}" style="flex: 1; height: 44px; border: 0; background: none; color: #0062CC; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer">+ Add set</button>
+</div>
+</section>
+</sc-for>
+<button onClick="{{ses.add}}" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border: 0; border-radius: 12px; background: #FFFFFF; color: #0062CC; font: 500 17px Inter, system-ui, sans-serif; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"></path></svg>Add exercise</button>
+<button onClick="{{ses.finish}}" disabled="{{ses.locked}}" style="flex: none; margin-top: 4px; height: 50px; border: 0; border-radius: 12px; background: {{ses.finishBg}}; color: {{ses.finishInk}}; font: 600 17px Inter, system-ui, sans-serif; cursor: pointer">{{ses.finishText}}</button>
+</main>
+<sc-if value="{{undo}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 12px; right: 12px; bottom: 20px; min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; border-radius: 12px; background: #1C1C1E; color: #FFFFFF; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25)">
+<span style="flex: 1; font-size: 15px; line-height: 1.35">{{undo.text}}</span>
+<button onClick="{{undo.go}}" style="flex: none; min-width: 64px; height: 44px; border: 0; border-radius: 8px; background: none; color: #6CB0FF; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer">Undo</button>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isFinish}}" hint-placeholder-val="{{ false }}">
+<main style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; padding: 44px 16px 28px; display: flex; flex-direction: column; gap: 14px">
+<nav style="flex: none"><button onClick="{{fin.back}}" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; color: #0062CC; font: 400 17px Inter, system-ui, sans-serif; cursor: pointer"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7"></path></svg>Keep training</button></nav>
+<header style="flex: none; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Workout complete</h1>
+<p style="margin: 0; font-size: 15px; color: #636366">{{fin.sub}}</p>
+</header>
+<section aria-label="What you did" style="flex: none; background: #FFFFFF; border-radius: 14px; overflow: hidden">
+<sc-for list="{{fin.rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; box-sizing: border-box; padding: 9px 16px; border-top: {{r.line}}">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 500">{{r.name}}</span><span style="font-size: 14px; color: #545458; font-variant-numeric: tabular-nums">{{r.did}}</span></div>
+<span style="font-size: 14px; font-weight: 600; white-space: nowrap; color: {{r.tone}}">{{r.change}}</span>
+</div>
+</sc-for>
+</section>
+<section style="flex: none; background: #FFFFFF; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{fin.showForm}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Save this workout</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #636366">Do the same exercises again another day, with the kg and reps from your last time.</p>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #636366">Name
+<input value="{{fin.name}}" onChange="{{fin.setName}}" maxlength="40" style="box-sizing: border-box; width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 10px; background: #F2F2F7; color: #1C1C1E; font: 400 17px Inter, system-ui, sans-serif"></label>
+<button onClick="{{fin.save}}" disabled="{{fin.noName}}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border: 0; border-radius: 12px; background: #E3EEFC; color: #0058B8; font: 600 17px Inter, system-ui, sans-serif; cursor: pointer"><svg width="14" height="18" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 2h14v18l-7-5-7 5z"></path></svg>Save workout</button>
+</sc-if>
+<sc-if value="{{fin.isSaved}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="18" height="22" viewBox="0 0 18 22" fill="#0062CC" stroke="#0062CC" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 2h14v18l-7-5-7 5z"></path></svg>
+<p role="status" style="flex: 1; margin: 0; font-size: 15px; line-height: 1.4">{{fin.savedText}}</p>
+<sc-if value="{{fin.canUndo}}" hint-placeholder-val="{{ false }}"><button onClick="{{fin.undo}}" style="min-height: 44px; padding: 0 6px; border: 0; background: none; color: #0062CC; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer">Undo</button></sc-if>
+</div>
+</sc-if>
+</section>
+<button onClick="{{fin.done}}" style="flex: none; height: 50px; border: 0; border-radius: 12px; background: #0062CC; color: #FFFFFF; font: 600 17px Inter, system-ui, sans-serif; cursor: pointer">Done</button>
+</main>
+</sc-if>
+
+<sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}">
+<main style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; padding: 44px 16px 28px; display: flex; flex-direction: column; gap: 14px">
+<nav style="flex: none"><button onClick="{{goHome}}" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; color: #0062CC; font: 400 17px Inter, system-ui, sans-serif; cursor: pointer"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7"></path></svg>Today</button></nav>
+<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Saved workouts</h1>
+<sc-if value="{{savedAny}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; background: #FFFFFF; border-radius: 12px; overflow: hidden">
+<sc-for list="{{savedList}}" as="w" hint-placeholder-count="3">
+<button onClick="{{w.open}}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; box-sizing: border-box; padding: 12px 14px 12px 16px; border: 0; border-top: {{w.line}}; background: none; color: #1C1C1E; font: 400 17px Inter, system-ui, sans-serif; text-align: left; cursor: pointer">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">{{w.name}}</span><span style="font-size: 14px; color: #636366">{{w.sub}}</span><span style="font-size: 13px; font-weight: 500; line-height: 1.35; color: {{w.tone}}">{{w.status}}</span></span>
+<svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{savedNone}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; background: #FFFFFF; border-radius: 12px; padding: 20px 16px; font-size: 15px; line-height: 1.45; color: #545458">Nothing saved yet. Finish a workout, then tap Save workout to keep it here.</p>
+</sc-if>
+</main>
+</sc-if>
+
+<sc-if value="{{swap}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closeSwap}}" aria-label="Close" style="position: absolute; inset: 0; width: 100%; border: 0; background: rgba(0, 0, 0, 0.42)"></button>
+<section role="dialog" aria-modal="true" aria-label="Replace exercise" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 790px; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; background: #F2F2F7; border-radius: 14px 14px 0 0; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 14px">
+<header style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Replace or remove</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #636366">{{swap.text}}</p>
+</header>
+<div style="background: #FFFFFF; border-radius: 12px; overflow: hidden">
+<sc-for list="{{swap.options}}" as="o" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; border-top: {{o.line}}">
+<button onClick="{{o.pick}}" style="flex: 1; min-width: 0; min-height: 62px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 0 10px 16px; border: 0; background: none; color: #1C1C1E; font: 400 17px Inter, system-ui, sans-serif; text-align: left; cursor: pointer"><span>{{o.name}}</span><span style="font-size: 13px; color: #636366">{{o.last}}</span></button>
+<button onClick="{{o.info}}" aria-label="{{o.infoLabel}}" style="flex: none; width: 56px; height: 56px; padding: 0; border: 0; background: none; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.4v.1"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<div style="flex: none; background: #FFFFFF; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+<sc-if value="{{swap.canRemove}}" hint-placeholder-val="{{ true }}"><button onClick="{{swap.remove}}" style="min-height: 52px; padding: 8px 16px; border: 0; background: none; color: #C4221A; font: 400 15px/1.35 Inter, system-ui, sans-serif; cursor: pointer">Remove from this workout</button></sc-if>
+<sc-if value="{{swap.canNever}}" hint-placeholder-val="{{ true }}"><button onClick="{{swap.never}}" style="min-height: 52px; padding: 8px 16px; border: 0; border-top: {{swap.neverLine}}; background: none; color: #C4221A; font: 400 15px/1.35 Inter, system-ui, sans-serif; cursor: pointer">{{swap.neverText}}</button></sc-if>
+</div>
+<button onClick="{{closeSwap}}" style="flex: none; height: 52px; border: 0; border-radius: 12px; background: #FFFFFF; color: #0062CC; font: 600 17px Inter, system-ui, sans-serif; cursor: pointer">Cancel</button>
+</section>
+</sc-if>
+
+<sc-if value="{{pre}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closePre}}" aria-label="Close" style="position: absolute; inset: 0; width: 100%; border: 0; background: rgba(0, 0, 0, 0.42)"></button>
+<section role="dialog" aria-modal="true" aria-label="Saved workout" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 790px; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; background: #F2F2F7; border-radius: 14px 14px 0 0; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+<header style="display: flex; align-items: center; gap: 10px; padding: 0 0 0 4px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere">{{pre.name}}</h2>
+<p style="margin: 0; font-size: 15px; color: #636366">{{pre.sub}}</p>
+</div>
+<button onClick="{{pre.info}}" aria-label="Show the muscles in this workout" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #FFFFFF; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.4v.1"></path></svg></button>
+</header>
+<div style="background: #FFFFFF; border-radius: 12px; overflow: hidden">
+<sc-for list="{{pre.rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; border-top: {{r.line}}">
+<div style="flex: 1; min-width: 0; min-height: 58px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 8px 0 8px 16px"><span style="font-size: 16px; font-weight: 500">{{r.name}}</span><span style="font-size: 13px; color: #636366">{{r.last}}</span></div>
+<button onClick="{{r.info}}" aria-label="{{r.infoLabel}}" style="flex: none; width: 56px; height: 56px; padding: 0; border: 0; background: none; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.4v.1"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{pre.tired}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 4px; font-size: 14px; font-weight: 500; line-height: 1.4; color: #A34A00">{{pre.tired}}</p></sc-if>
+<button onClick="{{pre.start}}" style="flex: none; height: 50px; border: 0; border-radius: 12px; background: #0062CC; color: #FFFFFF; font: 600 17px Inter, system-ui, sans-serif; cursor: pointer">Start this workout</button>
+<button onClick="{{pre.remove}}" style="flex: none; height: 44px; border: 0; background: none; color: #C4221A; font: 400 15px Inter, system-ui, sans-serif; cursor: pointer">Remove from saved</button>
+</section>
+</sc-if>
+
+<sc-if value="{{adder}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closeAdd}}" aria-label="Close" style="position: absolute; inset: 0; width: 100%; border: 0; background: rgba(0, 0, 0, 0.42)"></button>
+<section role="dialog" aria-modal="true" aria-label="Add exercise" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 790px; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; background: #F2F2F7; border-radius: 14px 14px 0 0; padding: 16px 16px 28px; display: flex; flex-direction: column; gap: 10px">
+<header style="display: flex; align-items: center; gap: 10px; padding: 0 0 0 4px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Add exercise</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #636366">{{adder.text}}</p>
+</div>
+<button onClick="{{closeAdd}}" aria-label="Close" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: #E1E1E7; color: #48484A; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"></path></svg></button>
+</header>
+<sc-for list="{{adder.groups}}" as="g" hint-placeholder-count="3">
+<h3 style="margin: 8px 0 0; padding: 0 16px; font-size: {{g.size}}; font-weight: 600; color: {{g.ink}}; text-transform: {{g.case}}; letter-spacing: {{g.track}}">{{g.label}}</h3>
+<sc-if value="{{g.hasRows}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; background: #FFFFFF; border-radius: 12px; overflow: hidden">
+<sc-for list="{{g.rows}}" as="o" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; border-top: {{o.line}}">
+<button onClick="{{o.pick}}" aria-label="{{o.addLabel}}" style="flex: 1; min-width: 0; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 8px 0 8px 16px; border: 0; background: none; color: #1C1C1E; font: 400 17px Inter, system-ui, sans-serif; text-align: left; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0062CC" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="11"></circle><path d="M12 7v10M7 12h10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span>{{o.name}}</span><span style="font-size: 13px; color: #636366">{{o.last}}</span></span></button>
+<button onClick="{{o.info}}" aria-label="{{o.infoLabel}}" style="flex: none; width: 56px; height: 56px; padding: 0; border: 0; background: none; color: #0062CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.4v.1"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{adder.more}}" hint-placeholder-val="{{ true }}"><button onClick="{{adder.showAll}}" style="flex: none; margin-top: 6px; height: 50px; border: 0; border-radius: 12px; background: #FFFFFF; color: #0062CC; font: 500 17px Inter, system-ui, sans-serif; cursor: pointer">Show exercises from other areas</button></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closeInfo}}" aria-label="Close" style="position: absolute; inset: 0; width: 100%; border: 0; background: rgba(0, 0, 0, 0.42)"></button>
+<section role="dialog" aria-modal="true" aria-label="{{info.title}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 820px; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; background: #F2F2F7; border-radius: 14px 14px 0 0; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+<header style="display: flex; align-items: center; gap: 10px; padding: 0 0 0 4px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25">{{info.title}}</h2>
+<p style="margin: 0; font-size: 15px; color: #636366">{{info.sub}}</p>
+</div>
+<button onClick="{{closeInfo}}" aria-label="Close" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: #E1E1E7; color: #48484A; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"></path></svg></button>
+</header>
+<div style="flex: none; background: #FFFFFF; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<dc-import name="Figure" main="{{info.main}}" helps="{{info.helps}}" sex="{{sex}}" hint-size="326px,322px"></dc-import>
+<div style="display: flex; gap: 18px; font-size: 14px; font-weight: 500">
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: #0062CC"></span>Main muscles</span>
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; background: #8FBCF2"></span>Also working</span>
+</div>
+</div>
+<div style="flex: none; background: #FFFFFF; border-radius: 12px; overflow: hidden">
+<sc-for list="{{info.rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 8px 16px; border-top: {{r.line}}">
+<span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 4px; background: {{r.dot}}"></span>
+<span style="flex: 1; font-size: 16px; line-height: 1.35">{{r.name}}</span>
+<span style="font-size: 14px; color: #636366; white-space: nowrap">{{r.note}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{info.workout}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Figure" style="flex: none; display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: #E1E1E7">
+<button onClick="{{setMale}}" aria-pressed="{{male}}" style="flex: 1; height: 44px; border: 0; border-radius: 8px; background: {{maleBg}}; color: #1C1C1E; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer">Male figure</button>
+<button onClick="{{setFemale}}" aria-pressed="{{female}}" style="flex: 1; height: 44px; border: 0; border-radius: 8px; background: {{femaleBg}}; color: #1C1C1E; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer">Female figure</button>
+</div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["home","session","muscles","exercise","replace","add","finish","saved","preview"],"default":"home"},"h":{"editor":null},"$preview":{"width":390,"height":844}}'>
+const MUSCLES = {"chest":"Chest","frontDelt":"Front shoulders","sideDelt":"Side shoulders","rearDelt":"Rear shoulders","biceps":"Biceps","triceps":"Triceps","forearms":"Forearms","lats":"Lats","upperBack":"Upper back","lowerBack":"Lower back","abs":"Abs","obliques":"Side abs","glutes":"Glutes","gluteMed":"Upper glutes","quads":"Quads","hamstrings":"Hamstrings","adductors":"Inner thighs","calves":"Calves"};
+const EX = {
+bench: {"name":"Barbell bench press","reps":"6–10","main":["chest"],"helps":["triceps","frontDelt"]},
+dbbench: {"name":"Dumbbell bench press","reps":"6–10","main":["chest"],"helps":["triceps","frontDelt"]},
+machpress: {"name":"Machine chest press","reps":"6–10","main":["chest"],"helps":["triceps","frontDelt"]},
+smithbench: {"name":"Smith machine bench press","reps":"6–10","main":["chest"],"helps":["triceps","frontDelt"]},
+incdb: {"name":"Incline dumbbell press","reps":"8–12","main":["chest"],"helps":["frontDelt","triceps"]},
+incbb: {"name":"Incline barbell press","reps":"6–10","main":["chest"],"helps":["frontDelt","triceps"]},
+incmach: {"name":"Incline machine press","reps":"8–12","main":["chest"],"helps":["frontDelt","triceps"]},
+incsmith: {"name":"Incline Smith press","reps":"8–12","main":["chest"],"helps":["frontDelt","triceps"]},
+dip: {"name":"Weighted dip","reps":"6–10","main":["chest","triceps"],"helps":["frontDelt"]},
+cablefly: {"name":"Cable fly, mid height","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
+lowfly: {"name":"Low-to-high cable fly","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
+pecdeck: {"name":"Pec deck","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
+dbfly: {"name":"Dumbbell fly","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
+ohcable: {"name":"Overhead cable extension","reps":"10–15","main":["triceps"],"helps":[]},
+ohdb: {"name":"Overhead dumbbell extension","reps":"10–15","main":["triceps"],"helps":[]},
+ohez: {"name":"Seated EZ-bar overhead extension","reps":"10–15","main":["triceps"],"helps":[]},
+rope: {"name":"Rope pushdown","reps":"10–15","main":["triceps"],"helps":[]},
+barpush: {"name":"Straight-bar pushdown","reps":"10–15","main":["triceps"],"helps":[]},
+skull: {"name":"EZ-bar skull crusher","reps":"8–12","main":["triceps"],"helps":[]},
+cgbench: {"name":"Close-grip bench press","reps":"6–10","main":["triceps"],"helps":["chest","frontDelt"]},
+dipmach: {"name":"Triceps dip machine","reps":"10–15","main":["triceps"],"helps":["chest","frontDelt"]},
+latwide: {"name":"Lat pulldown (wide grip)","reps":"6–10","main":["lats"],"helps":["upperBack","biceps"]},
+latclose: {"name":"Lat pulldown (close neutral grip)","reps":"6–10","main":["lats"],"helps":["biceps","upperBack"]},
+latmach: {"name":"Machine pulldown","reps":"6–10","main":["lats"],"helps":["biceps","upperBack"]},
+pullup: {"name":"Pull-up","reps":"6–10","main":["lats"],"helps":["biceps","upperBack","forearms"]},
+csdbrow: {"name":"Chest-supported dumbbell row","reps":"8–12","main":["upperBack","lats"],"helps":["biceps","rearDelt"]},
+bbrow: {"name":"Barbell row","reps":"6–10","main":["upperBack","lats"],"helps":["biceps","rearDelt","lowerBack"]},
+tbar: {"name":"Chest-supported T-bar row","reps":"6–10","main":["upperBack","lats"],"helps":["biceps","rearDelt"]},
+machrow: {"name":"Machine row","reps":"8–12","main":["upperBack","lats"],"helps":["biceps","rearDelt"]},
+sealrow: {"name":"Seal row","reps":"8–12","main":["upperBack","lats"],"helps":["biceps","rearDelt"]},
+cablerow: {"name":"Seated cable row (close grip)","reps":"8–12","main":["lats","upperBack"],"helps":["biceps","rearDelt"]},
+onedbrow: {"name":"One-arm dumbbell row","reps":"8–12","main":["lats","upperBack"],"helps":["biceps","rearDelt"]},
+onecable: {"name":"One-arm cable pulldown","reps":"10–15","main":["lats"],"helps":["biceps"]},
+straightarm: {"name":"Straight-arm cable pulldown","reps":"10–15","main":["lats"],"helps":["triceps"]},
+pullover: {"name":"Pullover machine","reps":"10–15","main":["lats"],"helps":["triceps","chest"]},
+inccurl: {"name":"Incline dumbbell curl","reps":"10–15","main":["biceps"],"helps":["forearms"]},
+bayesian: {"name":"Bayesian cable curl","reps":"10–15","main":["biceps"],"helps":["forearms"]},
+preacher: {"name":"Preacher curl","reps":"8–12","main":["biceps"],"helps":["forearms"]},
+ezcurl: {"name":"EZ-bar curl","reps":"8–12","main":["biceps"],"helps":["forearms"]},
+hammer: {"name":"Hammer curl","reps":"10–15","main":["biceps","forearms"],"helps":[]},
+cablecurl: {"name":"Cable curl","reps":"10–15","main":["biceps"],"helps":["forearms"]},
+dbcurl: {"name":"Dumbbell curl","reps":"10–15","main":["biceps"],"helps":["forearms"]},
+squat: {"name":"Back squat","reps":"6–10","main":["quads","glutes"],"helps":["adductors","lowerBack"]},
+hack: {"name":"Hack squat","reps":"6–10","main":["quads"],"helps":["glutes","adductors"]},
+legpress: {"name":"Leg press","reps":"8–12","main":["quads"],"helps":["glutes","adductors"]},
+smithsquat: {"name":"Smith machine squat","reps":"6–10","main":["quads","glutes"],"helps":["adductors"]},
+rdl: {"name":"Romanian deadlift","reps":"6–10","main":["hamstrings","glutes"],"helps":["lowerBack","forearms"]},
+dbrdl: {"name":"Dumbbell Romanian deadlift","reps":"8–12","main":["hamstrings","glutes"],"helps":["lowerBack","forearms"]},
+stiff: {"name":"Stiff-leg deadlift","reps":"6–10","main":["hamstrings","glutes"],"helps":["lowerBack","forearms"]},
+backext: {"name":"Weighted 45° back extension","reps":"10–15","main":["hamstrings","glutes"],"helps":["lowerBack"]},
+bss: {"name":"Bulgarian split squat","reps":"8–12 per leg","main":["quads","glutes"],"helps":["adductors","hamstrings"]},
+lunge: {"name":"Walking lunge","reps":"10–12 per leg","main":["quads","glutes"],"helps":["adductors","hamstrings"]},
+legext: {"name":"Leg extension","reps":"10–15","main":["quads"],"helps":[]},
+stepup: {"name":"Step-up","reps":"8–12 per leg","main":["quads","glutes"],"helps":["hamstrings"]},
+seatedcurl: {"name":"Seated leg curl","reps":"10–15","main":["hamstrings"],"helps":["calves"]},
+lyingcurl: {"name":"Lying leg curl","reps":"10–15","main":["hamstrings"],"helps":["calves"]},
+standcalf: {"name":"Standing calf raise","reps":"10–15","main":["calves"],"helps":[]},
+seatcalf: {"name":"Seated calf raise","reps":"12–20","main":["calves"],"helps":[]},
+presscalf: {"name":"Calf press on the leg press","reps":"10–15","main":["calves"],"helps":[]},
+smithcalf: {"name":"Smith machine calf raise","reps":"10–15","main":["calves"],"helps":[]},
+dbohp: {"name":"Seated dumbbell shoulder press","reps":"6–10","main":["frontDelt"],"helps":["sideDelt","triceps"]},
+bbohp: {"name":"Standing barbell overhead press","reps":"6–10","main":["frontDelt"],"helps":["sideDelt","triceps","abs"]},
+machohp: {"name":"Machine shoulder press","reps":"8–12","main":["frontDelt"],"helps":["sideDelt","triceps"]},
+smithohp: {"name":"Seated Smith press","reps":"6–10","main":["frontDelt"],"helps":["sideDelt","triceps"]},
+cablelat: {"name":"Cable lateral raise","reps":"12–20","main":["sideDelt"],"helps":["frontDelt"]},
+dblat: {"name":"Dumbbell lateral raise","reps":"12–20","main":["sideDelt"],"helps":["frontDelt"]},
+machlat: {"name":"Machine lateral raise","reps":"12–20","main":["sideDelt"],"helps":["frontDelt"]},
+leanlat: {"name":"Lean-away dumbbell lateral raise","reps":"12–20","main":["sideDelt"],"helps":["frontDelt"]},
+revpec: {"name":"Reverse pec deck","reps":"12–20","main":["rearDelt"],"helps":["upperBack"]},
+cablerear: {"name":"Cable rear-delt fly","reps":"12–20","main":["rearDelt"],"helps":["upperBack"]},
+facepull: {"name":"Face pull","reps":"12–20","main":["rearDelt"],"helps":["upperBack"]},
+dbrear: {"name":"Bent-over dumbbell rear-delt fly","reps":"12–20","main":["rearDelt"],"helps":["upperBack"]}
+};
+const AREAS = {
+back: {"name":"Back & biceps","slots":[{"name":"Vertical pull","exercises":["latwide","latclose","latmach","pullup"]},{"name":"Heavy row","exercises":["csdbrow","bbrow","tbar","machrow","sealrow"]},{"name":"Back from another angle","exercises":["cablerow","onedbrow","onecable","straightarm","pullover"]},{"name":"Biceps, stretched","exercises":["inccurl","bayesian","preacher"]},{"name":"Biceps or forearms","exercises":["ezcurl","hammer","cablecurl","dbcurl"]}]},
+legs: {"name":"Legs","slots":[{"name":"Heavy squat","exercises":["squat","hack","legpress","smithsquat"]},{"name":"Hip hinge","exercises":["rdl","dbrdl","stiff","backext"]},{"name":"Single leg or quad isolation","exercises":["bss","lunge","legext","stepup"]},{"name":"Hamstring curl","exercises":["seatedcurl","lyingcurl"]},{"name":"Calves","exercises":["standcalf","seatcalf","presscalf","smithcalf"]}]},
+shoulders: {"name":"Shoulders & arms","slots":[{"name":"Overhead press","exercises":["dbohp","bbohp","machohp","smithohp"]},{"name":"Side shoulders","exercises":["cablelat","dblat","machlat","leanlat"]},{"name":"Rear shoulders","exercises":["revpec","cablerear","facepull","dbrear"]},{"name":"Biceps","exercises":["ezcurl","cablecurl","hammer","bayesian","preacher"]},{"name":"Triceps","exercises":["ohcable","skull","rope","dipmach"]}]},
+chest: {"name":"Chest & triceps","slots":[{"name":"Heavy chest press","exercises":["bench","dbbench","machpress","smithbench"]},{"name":"Press from a higher angle","exercises":["incdb","incbb","incmach","incsmith","dip"]},{"name":"Chest fly","exercises":["cablefly","lowfly","pecdeck","dbfly"]},{"name":"Triceps, arm overhead","exercises":["ohcable","ohdb","ohez"]},{"name":"Triceps, arm at side","exercises":["rope","barpush","skull","cgbench","dipmach"]}]}
+};
+// Sample history (invented): exercise, days ago, sets as kg x reps
+const HISTORY = `latwide 9 60x10 60x9 60x8|csdbrow 9 26x12 26x11 26x10|cablerow 9 55x12 55x12 55x12|inccurl 9 12x12 12x10 10x12|latclose 20 62.5x9 62.5x8 60x8|bbrow 20 70x8 70x8 70x7|tbar 30 40x10 40x9 40x9|machrow 41 65x12 65x11 65x10|onecable 20 25x13 25x12 25x11|bayesian 20 10x14 10x12 10x11|preacher 30 25x11 25x10 25x9|hammer 20 14x13 14x12 14x11|ezcurl 6 30x11 30x10 30x9
+|squat 4 90x8 90x7 90x7|hack 13 100x9 100x8 100x8|legpress 22 160x12 160x12 160x12|rdl 4 80x10 80x10 80x10|dbrdl 13 30x11 30x10 30x10|lunge 4 16x12 16x11 16x10|bss 13 18x11 18x10 18x9|legext 22 55x14 55x13 55x12|seatedcurl 4 45x13 45x12 45x11|lyingcurl 13 40x12 40x11 40x10|standcalf 4 70x15 70x14 70x12 70x11|seatcalf 13 40x16 40x15 40x14
+|bench 1 77.5x8 77.5x7 77.5x7|incdb 1 28x11 28x10 28x9|cablefly 1 15x14 15x13 15x12|ohcable 1 22.5x13 22.5x12 22.5x11|rope 1 27.5x15 27.5x15 27.5x15|dbbench 11 32x9 32x8 32x8|incmach 11 50x12 50x11 50x10|dbfly 11 14x13 14x12 14x11|ohdb 11 22x13 22x12 22x10|skull 6 27.5x12 27.5x12 27.5x12
+|dbohp 6 24x9 24x8 24x7|cablelat 6 7.5x16 7.5x15 7.5x13|revpec 6 40x17 40x15 40x14|cablecurl 16 25x13 25x12 25x11|dblat 16 10x15 10x14 10x12|facepull 16 25x17 25x16 25x15`;
+const START = { back: 'latwide csdbrow cablerow straightarm inccurl', chest: 'bench incdb cablefly ohcable rope', legs: 'hack rdl bss seatedcurl standcalf', shoulders: 'dbohp cablelat revpec cablecurl skull' };
+const SHARED = { shoulders: { chest: 'Triceps', back: 'Biceps' }, chest: { shoulders: 'Triceps' }, back: { shoulders: 'Biceps' }, legs: {} };
+const GREEN = '#1E7B34', AMBER = '#A34A00', GREY = '#636366', BLUE = '#0062CC';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (n) => { const d = new Date(2026, 11, 20 - n); return d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+const ago = (n) => n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago';
+const num = (v) => parseFloat(String(v).replace(',', '.'));
+const many = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const line = (i) => i ? '1px solid #E5E5EA' : '0';
+const repText = (id) => EX[id].reps + (/leg/.test(EX[id].reps) ? '' : ' reps');
+const readHistory = () => Object.fromEntries(HISTORY.replace(/\n/g, '').split('|').map((r) => { const [id, d, ...s] = r.split(' '); return [id, { ago: +d, sets: s.map((x) => x.split('x').map(Number)) }]; }));
+const blank = () => ({ kg: '', reps: '', done: false });
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = this.begin((props && props.start) || 'home');
+}
+// "start" picks which screen an artboard opens on
+begin(start) {
+const s = {
+screen: 'home', session: null, swap: null, info: null, pre: null, adding: false, addAll: false, undo: null, sex: 'male', nudge: null, sure: false, never: [], name: '', savedAs: null,
+past: readHistory(), last: { chest: 1, back: 9, legs: 4, shoulders: 6 },
+saved: [{ id: 1, name: 'Heavy legs', area: 'legs', ex: ['squat', 'rdl', 'lunge', 'seatedcurl', 'standcalf'], sets: [3, 3, 3, 3, 4], ago: 4 }, { id: 2, name: 'Chest, dumbbells only', area: 'chest', ex: ['dbbench', 'incdb', 'dbfly', 'ohdb', 'rope'], sets: [3, 3, 3, 3, 3], ago: 11 }],
+};
+if (start === 'home') return s;
+if (start === 'saved' || start === 'preview') {
+s.saved.unshift({ id: 3, name: 'Back & biceps, 30 Nov', area: 'back', ex: ['latclose', 'bbrow', 'onecable', 'bayesian', 'hammer'], sets: [3, 3, 3, 3, 3], ago: 20 });
+s.screen = 'saved';
+if (start === 'preview') s.pre = 3;
+return s;
+}
+s.session = this.make('back', START.back.split(' '));
+s.screen = 'session';
+const log = (i, list) => list.forEach(([kg, reps], j) => { s.session.items[i].sets[j] = { kg: String(kg), reps: String(reps), done: true }; });
+log(0, [[60, 10], [60, 10], [60, 9]]);
+log(1, [[26, 12]]);
+if (start === 'muscles') s.info = { kind: 'session' };
+if (start === 'exercise') s.info = { kind: 'ex', id: 'csdbrow' };
+if (start === 'replace') s.swap = 1;
+if (start === 'add') s.adding = true;
+if (start === 'finish') {
+log(1, [[26, 12], [26, 12], [26, 10]]); log(2, [[57.5, 10], [57.5, 9], [57.5, 8]]); log(3, [[20, 14], [20, 12], [20, 11]]); log(4, [[12, 12], [12, 11], [12, 10]]);
+s.screen = 'finish'; s.name = 'Back & biceps, 20 Dec';
+}
+return s;
+}
+make(area, ids, counts, savedId) {
+return { area, savedId: savedId || null, from: ids.join(), items: ids.map((id, i) => this.item(id, counts ? counts[i] : 3, area, i)) };
+}
+// The slot an exercise fills: this area first (same position if it fits), then any other area
+slotOf(id, area, at) {
+const own = AREAS[area].slots;
+if (own[at] && own[at].exercises.includes(id)) return [area, at];
+for (const a of [area, ...Object.keys(AREAS)]) { const i = AREAS[a].slots.findIndex((s) => s.exercises.includes(id)); if (i >= 0) return [a, i]; }
+}
+item(id, n, area, at) { return { id, slot: this.slotOf(id, area, at), sets: Array.from({ length: n }, blank) }; }
+edit(fn, more) { this.setState((st) => { const session = JSON.parse(JSON.stringify(st.session)); fn(session); return { session, nudge: null, undo: null, ...more }; }); }
+startWith(session) { this.setState({ session, screen: 'session', pre: null, savedAs: null, sure: false, undo: null }); }
+// Why an area should rest, or '' when it is ready
+tired(area) {
+const d = this.state.last;
+if (d[area] < 2) return d[area] === 0 ? 'Trained today. Recovering.' : 'Recovering';
+for (const o in SHARED[area]) if (d[o] < 2) return SHARED[area][o] + ' still recovering from ' + (d[o] ? 'yesterday. Available tomorrow.' : 'today. Available in 2 days.');
+return '';
+}
+hint(id) {
+const p = this.state.past[id], [lo, hi] = EX[id].reps.match(/\d+/g).map(Number);
+if (!p) return ['First time: pick a weight for ' + lo + '–' + hi + ' reps', '', '#F2F2F7'];
+const kg = p.sets[0][0], same = p.sets.every((s) => s[0] === kg), step = /dumbbell/i.test(EX[id].name) || id === 'bss' || id === 'lunge' ? 2 : 2.5;
+if (same && p.sets.length > 2 && p.sets.every((s) => s[1] >= hi)) return ['You hit ' + hi + ' on every set:', 'try ' + (kg + step) + ' kg', '#EAF2FC'];
+if (p.sets.filter((s) => s[1] < lo).length > 1) return ['Below ' + lo + ' reps last time:', 'stay at ' + kg + ' kg', '#EAF2FC'];
+return ['', '', ''];
+}
+infoVals(info) {
+if (!info) return null;
+const st = this.state, ex = info.kind === 'ex' ? EX[info.id] : null;
+const w = info.kind === 'saved' ? st.saved.find((x) => x.id === info.id) : null;
+const items = ex ? [{ id: info.id, n: 0 }] : w ? w.ex.map((id, i) => ({ id, n: w.sets[i] })) : st.session.items.map((it) => ({ id: it.id, n: it.sets.length }));
+const count = {}, also = new Set();
+for (const it of items) {
+for (const m of EX[it.id].main) { count[m] = count[m] || { sets: 0, n: 0 }; count[m].sets += it.n; count[m].n++; }
+EX[it.id].helps.forEach((m) => also.add(m));
+}
+const main = Object.keys(count).sort((a, b) => count[b].sets - count[a].sets), helps = [...also].filter((m) => !count[m]);
+const rows = main.map((m) => ({ name: MUSCLES[m], dot: BLUE, note: ex ? 'Main' : many(count[m].sets, 'set') + ' · ' + many(count[m].n, 'exercise') }));
+if (ex) helps.forEach((m) => rows.push({ name: MUSCLES[m], dot: '#8FBCF2', note: 'Also working' }));
+else if (helps.length) rows.push({ name: helps.map((m, i) => i ? MUSCLES[m].toLowerCase() : MUSCLES[m]).join(', '), dot: '#8FBCF2', note: 'Also working' });
+rows.forEach((r, i) => { r.line = line(i); });
+return { title: ex ? ex.name : 'Muscles you train', sub: ex ? repText(info.id) : (w ? w.name : AREAS[st.session.area].name) + ' · ' + many(items.length, 'exercise'), main, helps, rows, workout: !ex };
+}
+homeVals() {
+const st = this.state, ids = Object.keys(AREAS), ses = st.session;
+const ready = ids.filter((a) => !this.tired(a)), longest = (l) => l.slice().sort((a, b) => st.last[b] - st.last[a])[0];
+const pick = longest(ready.length ? ready : ids), open = (a) => () => this.startWith(this.make(a, START[a].split(' ')));
+const others = ids.filter((a) => a !== pick).sort((a, b) => !!this.tired(a) - !!this.tired(b) || st.last[b] - st.last[a]).map((a, i) => ({ name: AREAS[a].name, ago: ago(st.last[a]), status: this.tired(a) || 'Available', tone: this.tired(a) ? AMBER : GREEN, line: line(i), go: open(a) }));
+if (ses) {
+const all = ses.items.flatMap((x) => x.sets);
+return { others, card: { eyebrow: 'In progress', title: AREAS[ses.area].name, sub: all.filter((s) => s.done).length + ' of ' + all.length + ' sets done', reason: 'Your sets are kept. Continue where you left off.', button: 'Continue', go: () => this.setState({ screen: 'session', sure: false }) } };
+}
+const reason = !ready.length ? 'Everything is still recovering. Consider a rest day.' : (pick === longest(ids) ? 'The longest rest of all your areas' : 'The longest rest of the areas that are ready') + ', and none of its muscles were trained in the last 48 hours.';
+return { others, card: { eyebrow: 'Suggested', title: AREAS[pick].name, sub: 'Last trained ' + ago(st.last[pick]).toLowerCase() + ' · ' + day(st.last[pick]), reason, button: 'Start session', go: open(pick) } };
+}
+setVals(it, i, s, j, now) {
+const st = this.state, p = st.past[it.id], prev = p && p.sets[j], name = EX[it.id].name, need = st.nudge === i + '-' + j;
+const ring = (v) => need && !v ? 'inset 0 0 0 2px #C4221A' : now ? 'inset 0 0 0 2px #0062CC' : 'none';
+const put = (key, bad) => (ev) => { const v = ev.target.value.replace(bad, '').slice(0, 5); this.edit((q) => { q.items[i].sets[j][key] = v; }); };
+return {
+n: j + 1, prev: prev ? prev[0] + ' × ' + prev[1] : '–', kg: s.kg, reps: s.reps, done: s.done,
+bg: s.done ? '#EAF2FC' : 'transparent', inBg: s.done ? 'transparent' : now ? '#FFFFFF' : '#F2F2F7', kgRing: ring(s.kg), repsRing: ring(s.reps),
+ckBg: s.done ? BLUE : 'transparent', ckLine: s.done ? BLUE : '#8E8E93',
+kgLabel: 'Set ' + (j + 1) + ' kg, ' + name, repsLabel: 'Set ' + (j + 1) + ' reps, ' + name, doneLabel: 'Set ' + (j + 1) + ' done, ' + name,
+setKg: put('kg', /[^\d.,]/g), setReps: put('reps', /\D/g),
+// Ticking an empty set copies last time's numbers
+toggle: () => {
+if (s.done) return this.edit((q) => { q.items[i].sets[j].done = false; });
+const kg = s.kg || (prev ? String(prev[0]) : ''), reps = s.reps || (prev ? String(prev[1]) : '');
+if (!(num(kg) >= 0) || !(num(reps) > 0)) return this.setState({ nudge: i + '-' + j });
+this.edit((q) => { q.items[i].sets[j] = { kg, reps, done: true }; });
+},
+};
+}
+sessionVals() {
+const st = this.state, ses = st.session;
+if (!ses) return {};
+let current = true;
+const items = ses.items.map((it, i) => {
+const p = st.past[it.id], name = EX[it.id].name, h = this.hint(it.id);
+return {
+name, sub: many(it.sets.length, 'set') + ' · ' + repText(it.id) + ' · ' + (p ? 'last ' + day(p.ago) : 'new'), hint: h[0], hintBold: h[1], hintBg: h[2],
+infoLabel: 'Muscles in ' + name, swapLabel: 'Replace ' + name, info: () => this.setState({ info: { kind: 'ex', id: it.id } }), swap: () => this.setState({ swap: i }),
+canRemove: it.sets.length > 3 && !it.sets[it.sets.length - 1].done,
+addSet: () => this.edit((s) => { s.items[i].sets.push(blank()); }), removeSet: () => this.edit((s) => { s.items[i].sets.pop(); }),
+sets: it.sets.map((s, j) => { const now = !s.done && current; if (now) current = false; return this.setVals(it, i, s, j, now); }),
+};
+});
+const any = ses.items.some((x) => x.sets.some((s) => s.done)), w = st.saved.find((x) => x.id === ses.savedId), title = AREAS[ses.area].name;
+return {
+title, items, sub: w ? 'Saved workout: ' + w.name : 'About ' + items.length * 10 + ' min · ' + many(items.length, 'exercise'), add: () => this.setState({ adding: true, addAll: false, undo: null }),
+progress: ses.items.filter((x) => x.sets.every((s) => s.done)).length + ' of ' + items.length + ' done', info: () => this.setState({ info: { kind: 'session' } }),
+locked: !any, finishText: any ? 'Finish workout' : 'Tick a set to finish', finishBg: any ? BLUE : '#E1E1E7', finishInk: any ? '#FFFFFF' : '#545458',
+finish: () => this.setState({ screen: 'finish', name: title + ', 20 Dec' }),
+};
+}
+finishVals() {
+const st = this.state, ses = st.session;
+if (!ses || st.screen !== 'finish') return {};
+const all = ses.items.flatMap((x) => x.sets), ids = ses.items.map((x) => x.id);
+const rows = ses.items.map((it, i) => {
+const did = it.sets.map((s, j) => [num(s.kg), num(s.reps), j, s.done]).filter((s) => s[3]), p = st.past[it.id], r = { name: EX[it.id].name, line: line(i), tone: GREY };
+if (!did.length) return { ...r, did: 'Not done', change: '' };
+r.did = did.every((s) => s[0] === did[0][0]) ? did[0][0] + ' kg × ' + did.map((s) => s[1]).join(', ') : did.map((s) => s[0] + ' kg × ' + s[1]).join(', ');
+if (!p) return { ...r, change: 'First time' };
+const top = (l) => Math.max(...l.map((s) => s[0])), kg = top(did) - top(p.sets), reps = did.reduce((t, s) => t + (p.sets[s[2]] ? s[1] - p.sets[s[2]][1] : 0), 0), diff = kg || reps;
+return { ...r, tone: diff > 0 ? GREEN : GREY, change: !diff ? 'Same as last' : (diff > 0 ? '+' : '−') + (kg ? Math.abs(kg) + ' kg' : many(Math.abs(reps), 'rep')) };
+});
+const same = ids.join() === ses.from, w = st.saved.find((x) => x.id === (st.savedAs || (same ? ses.savedId : 0)));
+return {
+rows, sub: AREAS[ses.area].name + ' · ' + all.filter((s) => s.done).length + ' of ' + all.length + ' sets', back: () => this.setState({ screen: 'session' }),
+name: st.name, setName: (ev) => this.setState({ name: ev.target.value }), noName: !st.name.trim(), showForm: !w, isSaved: !!w, canUndo: !!st.savedAs,
+savedText: !w ? '' : st.savedAs ? 'Saved as “' + w.name + '”. Find it under Saved workouts.' : 'This is your saved workout “' + w.name + '”.',
+save: () => { const id = Date.now(); this.setState({ savedAs: id, saved: [{ id, name: st.name.trim(), area: ses.area, ex: ids, sets: ses.items.map((x) => x.sets.length), ago: 0 }, ...st.saved] }); },
+undo: () => this.setState({ savedAs: null, saved: st.saved.filter((x) => x.id !== st.savedAs) }),
+done: () => {
+const past = { ...st.past };
+ses.items.forEach((it) => { const sets = it.sets.filter((s) => s.done).map((s) => [num(s.kg), num(s.reps)]); if (sets.length) past[it.id] = { ago: 0, sets }; });
+this.setState({ past, last: { ...st.last, [ses.area]: 0 }, saved: st.saved.map((x) => w && x.id === w.id ? { ...x, ago: 0 } : x), session: null, savedAs: null, screen: 'home' });
+},
+};
+}
+swapVals() {
+const st = this.state, ses = st.session;
+if (st.swap === null || !ses) return null;
+const at = st.swap, it = ses.items[at], id = it.id, here = ses.items.map((x) => x.id);
+const ids = AREAS[it.slot[0]].slots[it.slot[1]].exercises.filter((x) => !here.includes(x) && !st.never.includes(x));
+const pick = (to, more) => this.edit((s) => { s.items[at] = { ...s.items[at], id: to, sets: Array.from({ length: s.items[at].sets.length }, blank) }; }, { swap: null, ...more });
+const remove = () => this.edit((s) => { s.items.splice(at, 1); }, { swap: null, undo: { item: it, at } });
+return {
+text: EX[id].name + '. ' + (ids.length ? 'These fill the same spot in your workout.' : 'There are no other exercises left for this spot.'),
+canRemove: ses.items.length > 1, remove, neverLine: ses.items.length > 1 ? '1px solid #E5E5EA' : '0', canNever: ids.length > 0, neverText: 'Never suggest ' + EX[id].name + ' again', never: () => pick(ids[0], { never: [...st.never, id] }),
+options: ids.map((x, i) => { const p = st.past[x]; return { name: EX[x].name, last: p ? 'Last ' + p.sets[0][0] + ' kg × ' + p.sets[0][1] + ' · ' + day(p.ago) : 'Never done', line: line(i), infoLabel: 'Muscles in ' + EX[x].name, pick: () => pick(x), info: () => this.setState({ info: { kind: 'ex', id: x } }) }; }),
+};
+}
+addVals() {
+const st = this.state, ses = st.session;
+if (!st.adding || !ses) return null;
+const here = ses.items.map((x) => x.id), shown = new Set(), group = (label, ids, area, title) => {
+const rows = ids.filter((x) => !here.includes(x) && !shown.has(x)).map((x, i) => { shown.add(x); const p = st.past[x];
+return { name: EX[x].name, last: p ? 'Last ' + p.sets[0][0] + ' kg × ' + p.sets[0][1] + ' · ' + day(p.ago) : 'Never done', line: line(i), addLabel: 'Add ' + EX[x].name, infoLabel: 'Muscles in ' + EX[x].name, info: () => this.setState({ info: { kind: 'ex', id: x } }),
+pick: () => this.edit((s) => { s.items.push(this.item(x, 3, area)); }, { adding: false, addAll: false }) }; });
+return rows.length ? { label, rows, hasRows: true, size: title ? '20px' : '13px', ink: title ? '#1C1C1E' : '#636366', case: title ? 'none' : 'uppercase', track: title ? '-0.01em' : '0.04em' } : null;
+};
+const groups = AREAS[ses.area].slots.map((s) => group(s.name, s.exercises, ses.area));
+if (st.addAll) for (const a in AREAS) if (a !== ses.area) { groups.push({ label: AREAS[a].name, rows: [], size: '20px', ink: '#1C1C1E', case: 'none', track: '-0.01em', head: true }); AREAS[a].slots.forEach((s) => groups.push(group(s.name, s.exercises, a))); }
+const list = groups.filter(Boolean).filter((g, i, l) => !g.head || (l[i + 1] && !l[i + 1].head));
+return { text: 'It goes at the end of ' + AREAS[ses.area].name + '.', groups: list.map((g) => g.head ? { ...g, hasRows: false } : g), more: !st.addAll, showAll: () => this.setState({ addAll: true }) };
+}
+savedVals() {
+const st = this.state, when = (w) => AREAS[w.area].name + ' · last done ' + (w.ago ? day(w.ago) : 'today');
+const savedList = st.saved.map((w, i) => ({ name: w.name, sub: when(w), status: this.tired(w.area) || 'Available', tone: this.tired(w.area) ? AMBER : GREEN, line: line(i), open: () => this.setState({ pre: w.id }) }));
+const w = st.saved.find((x) => x.id === st.pre), t = w && this.tired(w.area);
+return {
+savedList, savedCount: st.saved.length, savedAny: st.saved.length > 0, savedNone: !st.saved.length,
+pre: !w ? null : {
+name: w.name, sub: when(w), info: () => this.setState({ info: { kind: 'saved', id: w.id } }), tired: t === 'Recovering' ? AREAS[w.area].name + ' still recovering from yesterday.' : t,
+rows: w.ex.map((id, i) => { const p = st.past[id]; return { name: EX[id].name, last: many(w.sets[i], 'set') + ' · ' + (p ? 'last ' + p.sets[0][0] + ' kg × ' + p.sets[0][1] : 'never done'), line: line(i), infoLabel: 'Muscles in ' + EX[id].name, info: () => this.setState({ info: { kind: 'ex', id } }) }; }),
+start: () => this.startWith(this.make(w.area, w.ex, w.sets, w.id)), remove: () => this.setState({ pre: null, saved: st.saved.filter((x) => x.id !== w.id) }),
+},
+};
+}
+renderVals() {
+const st = this.state, male = st.sex === 'male', go = (patch) => () => this.setState(patch);
+return {
+h: this.props.h ?? 844, adder: this.addVals(), closeAdd: go({ adding: false, addAll: false }),
+undo: st.undo && st.screen === 'session' ? { text: 'Removed ' + EX[st.undo.item.id].name, go: () => this.edit((s) => { s.items.splice(st.undo.at, 0, st.undo.item); }) } : null,
+...this.homeVals(), ...this.savedVals(), ses: this.sessionVals(), fin: this.finishVals(), swap: this.swapVals(), info: this.infoVals(st.info),
+isHome: st.screen === 'home', isSession: st.screen === 'session', isFinish: st.screen === 'finish', isSaved: st.screen === 'saved', idle: !st.session, busy: !!st.session,
+goHome: go({ screen: 'home', sure: false, undo: null }), openSaved: go({ screen: 'saved' }), closeSwap: go({ swap: null }), closePre: go({ pre: null }), closeInfo: go({ info: null }),
+discardText: st.sure ? 'Tap again to discard' : 'Discard this workout', discard: go(st.sure ? { session: null, sure: false } : { sure: true }),
+sex: st.sex, male, female: !male, maleBg: male ? '#FFFFFF' : 'transparent', femaleBg: male ? 'transparent' : '#FFFFFF', setMale: go({ sex: 'male' }), setFemale: go({ sex: 'female' }),
+};
+}
+}
+</script>
+</body>
+</html>
