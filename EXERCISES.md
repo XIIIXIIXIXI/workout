@@ -217,4 +217,5 @@ a week.
 4. **Abs:** none for now.
 5. **Side shoulders and calves:** 4 sets by default, because the research favours more weekly sets.
 6. **Session length:** no short-session option. You add or remove exercises in the app instead.
-7. **Your girlfriend's areas:** still open. Decided in Phase 3, when she gets her own profile.
+7. **Your girlfriend's areas:** she ticks her own from the five areas in the app (Phase 3). Still
+   open: whether she wants an area that doesn't exist yet.

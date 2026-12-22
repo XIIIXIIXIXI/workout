@@ -1,10 +1,15 @@
 // The screens. Markup, colours and behaviour follow the approved prototype in design/clean-list/Main.dc.html.
-// The rules live in logic.js and the stored data in store.js.
+// The rules live in logic.js, the stored data in store.js, and what goes to the account in sync.js.
 
 import { rules, daysAgo, num, kgText, many } from './logic.js';
 import * as store from './store.js';
+import * as sync from './sync.js';
 
-const VERSION = '2.0 · 21 Dec 2026';
+const VERSION = '3.0 · 22 Dec 2026';
+
+// A sign-in comes back from Google with a token at the end of the address. Take it out of the address at once.
+const arrived = location.hash;
+if (/[#&](id_token|error)=/.test(arrived)) history.replaceState(null, '', location.pathname + location.search);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -16,8 +21,11 @@ let past = {};               // last time's numbers per exercise, refreshed on e
 
 // What is on screen right now. Not stored: only D survives closing the app.
 const ui = {
-  screen: 'home', swap: null, info: null, pre: null, adding: false, addAll: false,
+  screen: 'home', swap: null, info: null, pre: null, adding: false, addAll: false, find: '',
   undo: null, nudge: null, sure: false, sureRemove: false, name: '', incoming: null, note: '', updated: false, unsaved: false,
+  // The account: hasCloud = a Firebase project is set, cloudReady = sign-in can be used,
+  // user = who is signed in (undefined while that is not known yet, null for nobody)
+  hasCloud: false, cloudReady: false, user: undefined, signingIn: false, syncing: false, syncError: '', signNote: '', sureOut: false,
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,6 +45,7 @@ const ICON = {
   swap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
   check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   plus: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>',
+  find: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8"/><path d="M10.6 10.6L14 14"/></svg>',
   plusDot: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0062CC" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M12 7v10M7 12h10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>',
   close: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg>',
   bookmark: (w, h, line, fill) => `<svg width="${w}" height="${h}" viewBox="0 0 18 22" fill="${fill}" stroke="currentColor" stroke-width="${line}" stroke-linejoin="round" aria-hidden="true"><path d="M2 2h14v18l-7-5-7 5z"/></svg>`,
@@ -99,7 +108,7 @@ function homeScreen() {
   const areas = s.others.map((a) => `<button class="area" data-act="start" data-area="${a}">
 <span class="txt"><span>${esc(AREAS[a].name)}</span><span class="status ${s.tired[a] ? 'wait' : 'ok'}">${s.tired[a] || 'Available'}</span></span>
 <span class="ago">${ago(s.days[a])}</span>${ICON.chevron}</button>`).join('');
-  const b = backupState(now);
+  const b = keeping(now);
   const idle = `
 <button class="rowbtn" data-act="openSaved"><span class="blue">${ICON.bookmark(18, 22, 2, 'none')}</span><span class="grow">Saved workouts</span><span class="count">${D.saved.length}</span>${ICON.chevron}</button>
 <section class="group">
@@ -107,7 +116,7 @@ function homeScreen() {
 <div class="list">${areas}</div>
 <p class="foot">Areas with tired muscles are skipped in the suggestion. You can still pick them.</p>
 </section>
-<button class="rowbtn" data-act="openSettings"><span class="blue">${ICON.backup}</span><span class="grow txt"><span>Backup &amp; settings</span>${b.text ? `<span class="status ${b.stale ? 'wait' : 'quiet'}">${b.text}</span>` : ''}</span>${ICON.chevron}</button>
+<button class="rowbtn" data-act="openSettings"><span class="blue">${ICON.backup}</span><span class="grow txt"><span>${settingsName()}</span>${b.text ? `<span class="status ${b.stale ? 'wait' : 'quiet'}">${b.text}</span>` : ''}</span>${ICON.chevron}</button>
 ${isIphone && !isInstalled ? '<p class="foot">Add this page to your Home Screen (Share, then Add to Home Screen) and always open it from there. Workouts logged in Safari stay in Safari.</p>' : ''}
 ${ui.updated ? '<p class="foot">A new version is downloaded. Close the app and open it again to use it.</p>' : ''}`;
   return `<main class="screen home">
@@ -126,6 +135,80 @@ function backupState(now) {
   if (!D.lastExport) return { text: 'No backup yet. ' + many(D.workouts.length, 'workout') + ' on this phone only.', stale: true };
   const days = daysAgo(D.lastExport, now), since = D.workouts.filter((w) => w.date > D.lastExport).length;
   return { text: 'Last backup ' + ago(days).toLowerCase() + (since ? ' · ' + many(since, 'workout') + ' since' : ''), stale: since > 0 && days >= 7 };
+}
+
+const settingsName = () => (ui.hasCloud ? 'Account' : 'Backup') + ' &amp; settings';
+const signedIn = () => !!D.owner && ui.user !== null;        // also while the sign-in state is still loading
+
+// One line for Today about where the workouts are kept
+function keeping(now) {
+  if (!ui.hasCloud) return backupState(now);
+  const n = D.workouts.length, waiting = D.unsynced.length;
+  if (!D.owner) return { text: n ? 'Not signed in. ' + many(n, 'workout') + ' on this phone only.' : 'Not signed in', stale: n > 0 };
+  if (ui.user === null) return { text: 'Signed out. Sign in again to keep your workouts safe.', stale: true };
+  if (waiting) return { text: many(waiting, 'workout') + ' not uploaded yet', stale: !!ui.syncError };
+  return { text: 'Everything is in your account', stale: false };
+}
+
+// The rows to choose areas from, on the first-run screen and in the settings
+function areaRows() {
+  return Object.keys(AREAS).map((a) => `<button class="area choose" data-act="toggleArea" data-area="${a}" aria-pressed="${D.settings.areas.includes(a)}">
+<span class="txt"><span>${esc(AREAS[a].name)}</span><span class="status quiet">${AREAS[a].main.map((m, i) => i ? MUSCLES[m].toLowerCase() : MUSCLES[m]).join(', ')}</span></span>
+<span class="dot">${ICON.check}</span></button>`).join('');
+}
+const figureChoice = () => `<div class="seg" role="group" aria-label="Figure">
+<button data-act="sex" data-sex="male" aria-pressed="${D.settings.sex !== 'female'}">Male figure</button>
+<button data-act="sex" data-sex="female" aria-pressed="${D.settings.sex === 'female'}">Female figure</button>
+</div>`;
+
+// The first screen of a new phone: choose the areas, or sign in to get everything back
+function welcomeScreen() {
+  const a = D.account || {};
+  const account = !ui.hasCloud ? ''
+    : ui.signingIn ? '<section class="card"><p class="small" role="status">Signing in…</p></section>'
+    : signedIn() ? `<section class="card"><p class="small" role="status">Signed in as ${esc(a.email || a.name || 'you')}. ${ui.syncing ? 'Looking for your workouts…' : ui.syncError ? 'Your account could not be reached (' + esc(ui.syncError) + ').' : 'This account is new: choose your areas and start.'}</p></section>`
+    : `<section class="card">
+<div class="lead"><h2>Used the app before?</h2><p class="small">Sign in to get your workouts back.</p></div>
+<button class="btn soft" data-act="signIn"${ui.cloudReady ? '' : ' disabled'}>Sign in with Google</button>
+${ui.signNote ? `<p class="small wait" role="status">${esc(ui.signNote)}</p>` : ''}
+</section>`;
+  return `<main class="screen welcome">
+<header><p class="eyebrow">Workout</p><h1>Welcome</h1></header>
+${ui.signingIn || signedIn() ? account : ''}
+<section class="group">
+<h2 class="label">Which areas do you train?</h2>
+<div class="list">${areaRows()}</div>
+<p class="foot">Each day the app suggests the one that has rested longest. You can change this later in the settings.</p>
+</section>
+<section class="group"><h2 class="label">Figure</h2>${figureChoice()}</section>
+<button class="btn primary" data-act="setupDone">Start</button>
+${ui.signingIn || signedIn() ? '' : account}
+</main>`;
+}
+
+function accountCard() {
+  if (!ui.hasCloud) return '';
+  const n = D.workouts.length, waiting = D.unsynced.length, a = D.account || {};
+  const note = ui.signNote ? `<p class="small wait" role="status">${esc(ui.signNote)}</p>` : '';
+  if (signedIn()) {
+    const left = waiting ? many(waiting, 'workout') + ' not uploaded yet. ' : 'Your last changes are not uploaded yet. ';
+    const state = ui.syncError ? ['wait', 'Your account could not be reached (' + esc(ui.syncError) + '). ' + (waiting ? left : '') + 'The app keeps trying.']
+      : waiting || D.profileDirty ? ['', ui.syncing ? 'Uploading…' : left + 'That happens by itself when there is a connection.']
+      : ['', !n ? 'Your workouts will be stored in your account.' : n === 1 ? 'Your workout is stored in your account.' : 'All ' + n + ' workouts are stored in your account.'];
+    return `<section class="card">
+<div class="lead"><h2>Account</h2><p class="who">${esc(a.name || a.email || 'Signed in')}${a.name && a.email ? `<small>${esc(a.email)}</small>` : ''}</p></div>
+<p class="small ${state[0]}" role="status">${state[1]}</p>
+<button class="btn outline" data-act="signOut">${ui.sureOut ? 'Tap again to sign out' : 'Sign out'}</button>
+${ui.sureOut ? '<p class="small">Your workouts stay in your account and are taken off this phone.</p>' : ''}
+${note}
+</section>`;
+  }
+  return `<section class="card">
+<div class="lead"><h2>Account</h2><p class="small">Sign in with Google to keep your workouts in your own account. They stay on this phone too, so the app works without a connection.</p></div>
+${D.owner ? `<p class="small wait">You are signed out. Sign in again${a.email ? ' as ' + esc(a.email) : ''} to keep uploading.</p>` : n ? `<p class="small wait">${many(n, 'workout')} on this phone only.</p>` : ''}
+<button class="btn primary" data-act="signIn"${ui.cloudReady ? '' : ' disabled'}>Sign in with Google</button>
+${note}
+</section>`;
 }
 
 function setRow(it, i, s, j, now) {
@@ -229,28 +312,28 @@ ${D.saved.length ? `<div class="list">${rows}</div>` : '<p class="empty">Nothing
 }
 
 function settingsScreen() {
-  const male = D.settings.sex !== 'female', b = backupState(Date.now()), f = ui.incoming;
+  const b = backupState(Date.now()), f = ui.incoming, safe = signedIn();
   const hidden = D.never.filter((id) => EX[id]).map((id) => `<div class="r"><div class="txt"><span class="n">${esc(EX[id].name)}</span></div><button class="link" data-act="allow" data-id="${id}">Suggest again</button></div>`).join('');
   const range = (list) => list.length ? ', ' + day(list[0].date) + ' to ' + day(list[list.length - 1].date) : '';
   return `<main class="screen settings">
 <nav>${backButton('Today', 'home')}</nav>
-<h1>Backup &amp; settings</h1>
+<h1>${settingsName()}</h1>
+${accountCard()}
 <section class="card">
-<div class="lead"><h2>Backup</h2><p class="small">Your workouts are stored on this phone only. Export a backup file now and then, and keep it outside the phone, for example in iCloud Drive.</p></div>
-<p class="small${b.stale ? ' wait' : ''}">${D.workouts.length ? many(D.workouts.length, 'workout') + ' logged. ' + (D.lastExport ? b.text + '.' : 'No backup yet.') : 'No workouts logged yet.'}</p>
+<div class="lead"><h2>Backup</h2><p class="small">${safe ? 'A backup file is an extra copy outside your account. Keep it outside the phone, for example in iCloud Drive.' : 'Your workouts are stored on this phone only. Export a backup file now and then, and keep it outside the phone, for example in iCloud Drive.'}</p></div>
+<p class="small${b.stale && !safe ? ' wait' : ''}">${D.workouts.length ? many(D.workouts.length, 'workout') + ' logged. ' + (D.lastExport ? b.text + '.' : 'No backup yet.') : 'No workouts logged yet.'}</p>
 <button class="btn soft" data-act="exportData">Export backup</button>
 <label class="btn outline" for="file">Import backup</label><input type="file" id="file" class="offscreen" accept=".json,application/json" tabindex="-1">
-${f ? `<div class="ask"><p>Replace everything on this phone with this backup? It has ${many(f.workouts.length, 'workout')}${range(f.workouts)}, and ${many(f.saved.length, 'saved workout')}.</p>
-<div class="pair"><button class="btn outline" data-act="importNo">Cancel</button><button class="btn primary" data-act="importYes">Replace</button></div></div>` : ''}
+${f ? `<div class="ask"><p>${D.owner ? 'Add this backup to your account?' : 'Replace everything on this phone with this backup?'} It has ${many(f.workouts.length, 'workout')}${range(f.workouts)}, and ${many(f.saved.length, 'saved workout')}.${D.owner ? ' Workouts that are already here are skipped.' : ''}</p>
+<div class="pair"><button class="btn outline" data-act="importNo">Cancel</button><button class="btn primary" data-act="importYes">${D.owner ? 'Add' : 'Replace'}</button></div></div>` : ''}
 ${ui.note ? `<p class="small" role="status">${esc(ui.note)}</p>` : ''}
 </section>
 <section class="group">
-<h2 class="label">Figure</h2>
-<div class="seg" role="group" aria-label="Figure">
-<button data-act="sex" data-sex="male" aria-pressed="${male}">Male figure</button>
-<button data-act="sex" data-sex="female" aria-pressed="${!male}">Female figure</button>
-</div>
+<h2 class="label">My areas</h2>
+<div class="list">${areaRows()}</div>
+<p class="foot">Each day the app suggests the one that has rested longest. Keep at least one.</p>
 </section>
+<section class="group"><h2 class="label">Figure</h2>${figureChoice()}</section>
 <section class="group">
 <h2 class="label">Hidden exercises</h2>
 ${hidden ? `<div class="list">${hidden}</div>` : '<p class="empty">None. To hide an exercise, tap ⇄ on it during a workout and choose “Never suggest … again”.</p>'}
@@ -296,26 +379,40 @@ ${t ? `<p class="tired">${t === 'Recovering' ? esc(AREAS[w.area].name) + ' still
 <button class="textbtn red" data-act="removeSaved">${ui.sureRemove ? 'Tap again to remove' : 'Remove from saved'}</button>`);
 }
 
-function addSheet() {
-  const ses = D.current;
-  if (!ui.adding || !ses) return '';
-  const here = ses.items.map((x) => x.id), shown = new Set();
+// The list in the add sheet. Without a search it shows this area's exercises by slot, and the other areas on request.
+// A search looks through every exercise: all typed words must be in its name, its slot or its main muscles.
+function addList() {
+  const ses = D.current, here = ses.items.map((x) => x.id), shown = new Set(), already = [];
+  const words = ui.find.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = (x, slot) => { const hay = (EX[x].name + ' ' + slot.name + ' ' + EX[x].main.map((m) => MUSCLES[m]).join(' ')).toLowerCase(); return words.every((w) => hay.includes(w)); };
   const group = (slot) => {
-    const rows = slot.exercises.filter((x) => !here.includes(x) && !shown.has(x)).map((x) => {
+    const rows = slot.exercises.filter((x) => !shown.has(x) && found(x, slot)).map((x) => {
       shown.add(x);
+      if (here.includes(x)) { already.push(EX[x].name); return ''; }
       return `<div class="opt"><button class="pick add" data-act="pickAdd" data-id="${x}" aria-label="Add ${esc(EX[x].name)}">${ICON.plusDot}<span class="txt"><span>${esc(EX[x].name)}</span><small>${lastText(x)}</small></span></button>${infoButton('ex', x, 'Muscles in ' + EX[x].name, 'i', 22)}</div>`;
     }).join('');
     return rows ? `<h3 class="label">${esc(slot.name)}</h3><div class="list">${rows}</div>` : '';
   };
-  let body = AREAS[ses.area].slots.map(group).join('');
-  if (ui.addAll) for (const a of D.settings.areas) if (a !== ses.area) {
+  const areas = words.length ? [ses.area, ...D.settings.areas, ...Object.keys(AREAS)] : ui.addAll ? [ses.area, ...D.settings.areas] : [ses.area];
+  let body = '';
+  for (const a of new Set(areas)) {
     const groups = AREAS[a].slots.map(group).join('');
-    if (groups) body += `<h3 class="areaname">${esc(AREAS[a].name)}</h3>` + groups;
+    if (groups) body += (a === ses.area ? '' : `<h3 class="areaname">${esc(AREAS[a].name)}</h3>`) + groups;
   }
+  if (!words.length) return body + (ui.addAll ? '' : '<button class="btn plain more" data-act="showAll">Show exercises from other areas</button>');
+  if (!body) body = `<p class="empty">No exercise matches “${esc(ui.find.trim())}”.</p>`;
+  return body + (already.length ? `<p class="foot">Already in this workout: ${esc(already.join(', '))}.</p>` : '');
+}
+
+function addSheet() {
+  const ses = D.current;
+  if (!ui.adding || !ses) return '';
   return sheet('add', 'closeAdd', 'Add exercise', `
+<div class="addtop">
 <header class="sheethead"><div class="txt"><h2>Add exercise</h2><p>It goes at the end of ${esc(AREAS[ses.area].name)}.</p></div>${closeButton('closeAdd')}</header>
-${body}
-${ui.addAll ? '' : '<button class="btn plain more" data-act="showAll">Show exercises from other areas</button>'}`);
+<div class="find">${ICON.find}<input placeholder="Search" aria-label="Search exercises" value="${esc(ui.find)}" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-in="find"><button class="clear" data-act="clearFind" aria-label="Clear the search"${ui.find ? '' : ' hidden'}>${ICON.close}</button></div>
+</div>
+<div class="addlist" id="addlist">${addList()}</div>`);
 }
 
 function figure(main, helps) {
@@ -359,11 +456,14 @@ ${one ? '' : `<div class="seg" role="group" aria-label="Figure">
 
 // ---------- Drawing and saving ----------
 
-const SCREENS = { home: homeScreen, session: sessionScreen, finish: finishScreen, saved: savedScreen, settings: settingsScreen };
+const SCREENS = { home: homeScreen, welcome: welcomeScreen, session: sessionScreen, finish: finishScreen, saved: savedScreen, settings: settingsScreen };
+const isNew = () => !D.setup && !D.workouts.length && !D.current;      // nothing chosen and nothing logged yet
 let drawn = { screen: '', sheets: [] };
 
 function render() {
   if ((ui.screen === 'session' || ui.screen === 'finish') && !D.current) ui.screen = 'home';
+  if (ui.screen === 'home' && isNew()) ui.screen = 'welcome';
+  if (ui.screen === 'welcome' && !isNew()) ui.screen = 'home';
   past = L.lastTime(D.workouts);
   const root = document.getElementById('app'), scroll = {};
   root.querySelectorAll('.sheet').forEach((el) => { scroll[el.dataset.sheet] = el.scrollTop; });
@@ -383,9 +483,105 @@ function render() {
 
 function go(patch) {
   Object.assign(ui, patch);
+  if (sync.noteChange(D, profileSeen, Date.now())) profileSeen = sync.profileText(D);
   ui.unsaved = !store.save(D);
   render();
+  if (D.owner && (D.unsynced.length || D.profileDirty)) syncSoon();
 }
+
+// Redraw after something changed in the background, unless a field has the keyboard
+function redraw() {
+  const el = document.activeElement;
+  if (D && !(el && el.dataset && el.dataset.in)) render();
+}
+
+// ---------- The account ----------
+
+let cloud = null;           // cloud.js once it is loaded: sign in and out, pull, push
+let profileSeen = '';       // the profile as it was after the last change, to notice the next one
+let running = null, again = false, timer = 0, lastSync = 0;
+
+async function startCloud() {
+  let config = null;
+  try { config = (await import('./firebase-config.js')).default; } catch (err) { /* without it the app has no account */ }
+  if (!config) return;
+  ui.hasCloud = true;
+  ui.signingIn = /[#&]id_token=/.test(arrived);
+  redraw();
+  try {
+    cloud = await (await import('./cloud.js')).connect(config, arrived, onUser);
+    ui.cloudReady = true;
+    ui.signNote = cloud.problem || '';
+    if (cloud.problem) ui.signingIn = false;
+  } catch (err) {
+    ui.signingIn = false;
+    ui.signNote = 'The sign-in could not be loaded (' + (err.code || err.message) + ').';
+  }
+  redraw();
+}
+
+// Called by cloud.js at the start and whenever someone signs in or out
+function onUser(user) {
+  ui.user = user;
+  ui.signingIn = false;
+  if (user && D.owner && D.owner !== user.uid) {
+    // The data on this phone belongs to another account
+    if (D.unsynced.length) {
+      ui.signNote = 'This phone still has workouts of ' + ((D.account && D.account.email) || 'another account') + ' that are not uploaded. Sign in with that account first.';
+      cloud.signOut();
+      return redraw();
+    }
+    D = store.empty();
+    profileSeen = sync.profileText(D);
+  }
+  if (user) {
+    if (!D.owner) sync.adopt(D, user);        // the first sign-in: what is on the phone becomes this account's
+    D.account = { name: user.name, email: user.email };
+    store.save(D);
+    syncNow();
+  }
+  redraw();
+}
+
+// Download what is new in the account, then upload what is new on the phone
+function syncNow() {
+  clearTimeout(timer);
+  if (!cloud || !ui.user || D.owner !== ui.user.uid) return Promise.resolve();
+  if (running) { again = true; return running; }
+  if (navigator.onLine === false) { ui.syncError = 'no connection'; return Promise.resolve(); }
+  running = (async () => {
+    const data = D;
+    ui.syncing = true;
+    try {
+      const remote = await cloud.pull(data.owner, data.pulled);
+      if (data !== D) return;
+      if (sync.mergePull(D, remote, Date.now())) {
+        D.settings.areas = Object.keys(AREAS).filter((a) => D.settings.areas.includes(a));
+        if (!D.settings.areas.length) D.settings.areas = store.empty().settings.areas;
+      }
+      profileSeen = sync.profileText(D);
+      const out = sync.outbox(D);
+      if (out.workouts.length || out.profile) {
+        await cloud.push(data.owner, out);
+        if (data !== D) return;
+        sync.markPushed(D, out);
+      }
+      ui.syncError = '';
+      lastSync = Date.now();
+    } catch (err) {
+      ui.syncError = navigator.onLine === false ? 'no connection' : String(err.code || err.message || err).replace(/^firestore\//, '');
+    } finally {
+      ui.syncing = false;
+      running = null;
+      if (data === D) ui.unsaved = !store.save(D);
+      redraw();
+      if (again) { again = false; syncSoon(); }
+    }
+  })();
+  redraw();
+  return running;
+}
+const syncSoon = () => { clearTimeout(timer); timer = setTimeout(syncNow, 1000); };
 
 // Bring the set you are on into view when coming back to a workout
 function showCurrentSet() {
@@ -397,7 +593,7 @@ function showCurrentSet() {
 // ---------- What the buttons do ----------
 
 const item = (d) => D.current.items[+d.i];
-const closeAll = { swap: null, info: null, pre: null, adding: false, addAll: false, undo: null, nudge: null, sure: false, sureRemove: false };
+const closeAll = { swap: null, info: null, pre: null, adding: false, addAll: false, find: '', undo: null, nudge: null, sure: false, sureRemove: false };
 
 const act = {
   start: (d) => startSession(d.area, L.generate(d.area, D.workouts, D.never)),
@@ -405,7 +601,28 @@ const act = {
   home: () => { if (D.current) D.current.open = false; go({ ...closeAll, screen: 'home', incoming: null, note: '' }); },
   discard: () => { if (!ui.sure) return go({ sure: true }); D.current = null; go({ sure: false }); },
   openSaved: () => go({ screen: 'saved' }),
-  openSettings: () => go({ screen: 'settings', note: '', incoming: null }),
+  openSettings: () => go({ screen: 'settings', note: '', incoming: null, sureOut: false, signNote: '' }),
+
+  // Areas, on the first-run screen and in the settings. The list keeps the order of the menu.
+  toggleArea: (d) => {
+    const mine = D.settings.areas, next = mine.includes(d.area) ? mine.filter((a) => a !== d.area) : [...mine, d.area];
+    if (next.length) D.settings.areas = Object.keys(AREAS).filter((a) => next.includes(a));
+    go({});
+  },
+  setupDone: () => { D.setup = true; go({ screen: 'home' }); },
+
+  signIn: () => { if (cloud) cloud.signIn(); },
+  // Signing out takes the workouts off this phone, so it waits until all of them are in the account
+  signOut: async () => {
+    if (!cloud) return;
+    if (D.unsynced.length || D.profileDirty) await syncNow();
+    if (D.unsynced.length || D.profileDirty) return go({ sureOut: false, signNote: 'Not everything is uploaded yet. Try again with a connection, so nothing is lost.' });
+    if (!ui.sureOut) return go({ sureOut: true, signNote: '' });
+    await cloud.signOut();
+    D = store.empty();
+    profileSeen = sync.profileText(D);
+    go({ ...closeAll, sureOut: false, signNote: '', screen: 'home' });
+  },
 
   // Ticking an empty set copies last time's numbers
   tick: (d) => {
@@ -439,10 +656,11 @@ const act = {
   },
   undo: () => { D.current.items.splice(ui.undo.at, 0, ui.undo.item); go({ undo: null, nudge: null }); },
 
-  openAdd: () => go({ adding: true, addAll: false, undo: null }),
-  closeAdd: () => go({ adding: false, addAll: false }),
+  openAdd: () => go({ adding: true, addAll: false, find: '', undo: null }),
+  closeAdd: () => go({ adding: false, addAll: false, find: '' }),
   showAll: () => go({ addAll: true }),
-  pickAdd: (d) => { D.current.items.push(newItem(d.id, D.current.area)); go({ adding: false, addAll: false, nudge: null }); window.scrollTo(0, document.body.scrollHeight); },
+  clearFind: () => { const el = document.querySelector('[data-in="find"]'); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); },
+  pickAdd: (d) => { D.current.items.push(newItem(d.id, D.current.area)); go({ adding: false, addAll: false, find: '', nudge: null }); window.scrollTo(0, document.body.scrollHeight); },
 
   info: (d) => go({ info: { kind: d.kind, id: d.kind === 'saved' ? +d.id : d.id } }),
   closeInfo: () => go({ info: null }),
@@ -465,7 +683,9 @@ const act = {
     const date = new Date(lastTick || Date.now()).toISOString();
     const items = ses.items.map((it) => ({ id: it.id, slot: it.slot, sets: it.sets.filter((s) => s.done).map((s) => [signedKg(it, s), num(s.reps)]) })).filter((it) => it.sets.length);
     if (items.length) {
-      D.workouts.push({ id: Date.now(), area: ses.area, date, started: ses.started, savedId: w ? w.id : null, items });
+      const id = Date.now();
+      D.workouts.push({ id, area: ses.area, date, started: ses.started, savedId: w ? w.id : null, items });
+      if (D.owner) D.unsynced.push(id);       // to be uploaded to the account
       D.workouts.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
       if (w) w.lastDone = date;
     }
@@ -502,6 +722,10 @@ const act = {
     go({ note: 'Backup file ' + name + ' made. Keep it somewhere outside this phone.' });
   },
   importYes: () => {
+    if (D.owner) {
+      const added = sync.mergeImport(D, ui.incoming);
+      return go({ incoming: null, note: 'Backup added: ' + many(added, 'new workout') + '.' });
+    }
     D = ui.incoming;
     go({ incoming: null, note: 'Backup loaded: ' + many(D.workouts.length, 'workout') + '.' });
   },
@@ -523,6 +747,13 @@ document.addEventListener('input', (ev) => {
     document.querySelector('[data-act="saveWorkout"]').disabled = !ui.name.trim();
     return;
   }
+  if (key === 'find') {
+    ui.find = el.value;
+    document.getElementById('addlist').innerHTML = addList();
+    el.parentNode.querySelector('.clear').hidden = !ui.find;
+    el.closest('.sheet').scrollTop = 0;
+    return;
+  }
   const clean = key === 'kg' ? el.value.replace(/[^\d.,]/g, '').slice(0, 6) : el.value.replace(/\D/g, '').slice(0, 3);
   if (clean !== el.value) el.value = clean;
   D.current.items[+el.dataset.i].sets[+el.dataset.j][key] = clean;
@@ -540,8 +771,20 @@ document.addEventListener('change', async (ev) => {
   catch (err) { go({ incoming: null, note: err.message }); }
 });
 
-// A new day may have started while the app was in the background
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.screen === 'home' && !drawn.sheets.length) render(); });
+// The iPhone keyboard covers the bottom of a sheet. Leave room for it, so the last rows can still be scrolled into view.
+if (window.visualViewport) {
+  const room = () => document.documentElement.style.setProperty('--keyboard', Math.max(0, Math.round(window.innerHeight - visualViewport.height - visualViewport.offsetTop)) + 'px');
+  visualViewport.addEventListener('resize', room);
+  visualViewport.addEventListener('scroll', room);
+}
+
+// A new day may have started while the app was in the background, and the account may have something new
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !D) return;
+  if (ui.screen === 'home' && !drawn.sheets.length) render();
+  if (Date.now() - lastSync > 60000 || D.unsynced.length || D.profileDirty) syncNow();
+});
+window.addEventListener('online', () => { if (D) syncNow(); });
 
 // ---------- Start ----------
 
@@ -563,6 +806,7 @@ async function boot() {
     return;
   }
   D = store.load();
+  profileSeen = sync.profileText(D);
   D.settings.areas = D.settings.areas.filter((a) => AREAS[a]);
   if (D.current && (!AREAS[D.current.area] || D.current.items.some((it) => !EX[it.id]))) D.current = null;
   if (D.current && D.current.open) ui.screen = 'session';
@@ -570,6 +814,7 @@ async function boot() {
   if (ui.screen === 'session') showCurrentSet();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  startCloud();
 }
 
 // The service worker says when a new version has been downloaded. Listening starts before anything

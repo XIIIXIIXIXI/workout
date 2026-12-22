@@ -1,0 +1,17 @@
+// Security rules of the Firestore database of the workout app, as published in the Firebase
+// console on 2026-12-22 (Firestore Database > Rules). A change is made there, and copied here.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everyone signed in can read and write their own data, and nothing else.
+    // To let only certain people in, replace "return true" with:
+    //   return request.auth.token.email in ['first@example.com', 'second@example.com'];
+    // Do that in the console only: this file is public.
+    function allowed() { return true; }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && allowed();
+    }
+  }
+}

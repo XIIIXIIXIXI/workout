@@ -52,9 +52,9 @@ and removing exercises. Screenshots are in `design/clean-list/screenshots/`.
 
 ## Phase 2: Working app, tried at the gym (still no login)
 
-**Status: built and tested on the computer (2026-12-21).** Still open: put it online, add it to the
-Home Screen, go through the phone checklist in `README.md`, and use it for 2–3 weeks. The choices
-made while building are in `DECISIONS.md` under "Phase 2 build".
+**Status: done (2026-12-21).** Built, put online, tried on my phone and approved the same day. I
+moved on without the 2–3 weeks of use. One request came out of it, a search in "Add exercise", and
+that is built. The choices made while building are in `DECISIONS.md` under "Phase 2 build".
 
 **Goal:** the chosen design working for real on my phone.
 
@@ -84,12 +84,19 @@ made while building are in `DECISIONS.md` under "Phase 2 build".
 
 ## Phase 3: Accounts and safe storage (the real version)
 
+**Status: built and tested on the computer with a stand-in for the account (2026-12-21), and the
+Firebase project is set up (2026-12-22).** Still open, in this order: push, try the sign-in on the
+computer, sign in on my phone and go through the Phase 3 phone checklist, then my girlfriend's
+phone. The steps are in `README.md`, and the choices made while building are in `DECISIONS.md`
+under "Phase 3 build". The real sign-in has not been tried yet.
+
 **Goal:** data kept safe for years, and two users.
 
 - **A free Firebase project** with Google sign-in.
 - **Syncing:** data is saved on the phone first and uploaded when there's signal, so it keeps
   working offline.
-- **Import** the Phase 2 export into my account.
+- **Import** the Phase 2 export into my account. (As built: the first sign-in uploads what is on
+  the phone, so no export is needed. Importing a backup file into an account also works.)
 - **My girlfriend signs in** and sets up her own list of areas from a menu that includes glutes.
 - **An "Export all data" backup button** stays in the app.
 

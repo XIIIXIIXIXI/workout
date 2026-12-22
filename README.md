@@ -11,18 +11,119 @@ added to the Home Screen.
 |---|---|---|
 | 0 | Exercise list and rules | Done |
 | 1 | Design (UI check) | Done: the Clean list design was chosen |
-| 2 | Working app on my phone, no login | **Built and tested on the computer. Next: put it online and use it for 2–3 weeks** |
-| 3 | Login and online storage, my girlfriend's profile | Later |
+| 2 | Working app on my phone, no login | Done: online since 2026-12-21, tried and approved the same day |
+| 3 | Login and online storage, my girlfriend's profile | **Built, and the Firebase project is set up (2026-12-22). Next: paste the apiKey, push, then sign in on the phones** |
 | 4 | Extras | Later |
 
-## Next steps for Phase 2
+**The app:** https://xiiixiixixi.github.io/workout/ (repository:
+https://github.com/XIIIXIIXIXI/workout)
 
-1. **Try it on the computer** (below) and say what looks wrong.
-2. **Put it online** on GitHub Pages (below). This needs a free GitHub account, and I do the commit
-   and push myself.
-3. **Add it to the Home Screen** on the iPhone and go through the phone checklist (below).
-4. **Use it for 2–3 weeks** and note what feels wrong: exercise choices, how fast logging is. That
-   is the "Done when" of Phase 2.
+## Next steps for Phase 3
+
+1. **Commit and push** the changes. The sign-in, the search in "Add exercise", the welcome screen
+   and
+   "My areas" only reach the phone with this push. The phone then needs to open the app twice: the
+   first time downloads the new version, the second time uses it.
+2. **Try the sign-in on the computer:** `node tools/serve.mjs`, open http://localhost:8080, then
+   Account & settings › Sign in with Google. It has to be port 8080: the sign-in and the apiKey
+   only accept that address and the app's own.
+3. **Export a backup on my phone first** (Backup & settings › Export backup), in case the first
+   sign-in goes wrong.
+4. **Sign in on my phone** and go through the Phase 3 phone checklist (below). The workouts that
+   are on the phone are uploaded to the account at the first sign-in.
+5. **My girlfriend:** she opens the address on her iPhone, adds it to the Home Screen, signs in with
+   her own Google account, and chooses her areas on the welcome screen.
+6. **Done when** we both use it, and the data is still there after the app is deleted from the Home
+   Screen and added again.
+
+## The Firebase project
+
+Set up on 2026-12-22, on the free plan:
+
+- **Project** `workout-59a4f` in the Firebase console (console.firebase.google.com).
+- **Sign-in:** Google is switched on, and people see the name "Workout" on Google's page. The app's
+  domain is on the list of authorised domains.
+- **Database:** Firestore, standard edition, location `eur3` (Europe). The location cannot be
+  changed. The rules of `firestore.rules` are published: everyone signed in can read and write
+  their own data, and nothing else.
+- **Web app** "Workout" is registered. Its values are in `js/firebase-config.js`.
+- **The apiKey is in this public repository on purpose.** The app cannot sign in without it, and
+  every browser that opens the app receives it anyway. It only names the project. It is limited to
+  requests from `https://xiiixiixixi.github.io/*` and `http://localhost:8080/*` (Google Cloud
+  console › APIs & Services › Credentials › Browser key). Checked on 2026-12-22: from another
+  website, or from none, Google refuses it. If GitHub or Google send a warning that a key was found
+  in the repository, this is that key.
+- **Google's sign-in client** ("Web client (auto created by Google Service)" in the Google Cloud
+  console under Google Auth Platform › Clients) accepts the app's address and
+  `http://localhost:8080/` as places to return to.
+- **Publishing status** is "In production", so any Google account can sign in. Everyone gets only
+  their own, empty account.
+
+**Still open, if wanted:** let only our two Google accounts in. In the Firebase console under
+Firestore Database › Rules, replace `return true` as the comment there says, and Publish. Not in
+`firestore.rules` in this folder: this repository is public.
+
+### If it has to be set up again
+
+Use the Google account that should own the data.
+
+1. **Project:** on console.firebase.google.com, create a project, for example `workout`. Google
+   Analytics is not needed.
+2. **Sign-in:** Build › Authentication › Get started › Sign-in method › Google › Enable, choose the
+   support e-mail, Save. Then under Settings › Authorized domains, add `xiiixiixixi.github.io`.
+3. **Database:** Build › Firestore Database › Create database. Choose a location in Europe (it
+   cannot be changed later) and start in production mode. Then open the Rules tab, paste the
+   content of `firestore.rules`, and Publish. To let only the two of us in, replace the marked line
+   as the comment in that file says, with our two Google addresses. Do that in the console only:
+   this repository is public.
+4. **The web app:** Project settings (the gear) › General › Your apps › the web icon `</>`. Give it
+   a nickname, leave Firebase Hosting unticked, Register. The page shows a `firebaseConfig`. Three
+   of its values are needed: `apiKey`, `projectId` and `appId`.
+5. **The Web client ID:** Authentication › Sign-in method › Google › Web SDK configuration › Web
+   client ID.
+6. **Allow the app's address:** on console.cloud.google.com, choose the same project, then APIs &
+   Services › Credentials. Under OAuth 2.0 Client IDs open "Web client (auto created by Google
+   Service)" and add:
+   - under Authorized redirect URIs: `https://xiiixiixixi.github.io/workout/` (exactly, with the
+     slash at the end), and `http://localhost:8080/` for trying it on the computer
+   - under Authorized JavaScript origins: `https://xiiixiixixi.github.io` and
+     `http://localhost:8080`
+
+   Save. It can take a few minutes before Google accepts the new addresses.
+7. **Put the four values in `js/firebase-config.js`.** Commit and push. These values are not secret:
+   they only say which project the app talks to, and the rules from step 3 decide who may read what.
+
+If Google says the app is blocked or still being tested when signing in: in the Google Cloud
+console under Google Auth Platform › Audience, either add both Google accounts as test users or set
+the publishing status to "In production". Signing in with only name and e-mail needs no review by
+Google.
+
+## Phone checklist
+
+**Phase 3.** None of this could be tested on the computer, because it needs the real Google and
+Firebase:
+
+- **Sign in from the Home Screen app.** Google's page opens, I choose my account, and the app comes
+  back signed in. This is the step most likely to need a fix: if it comes back signed out, or stays
+  in Safari, the notes in `DECISIONS.md` under "Signing in" say what to try next.
+- Afterwards Account & settings says "All … workouts are stored in your account", and the Firebase
+  console shows them under Firestore Database › Data › `users`.
+- **Flight mode on:** log a workout. Today says "1 workout not uploaded yet". Flight mode off: it
+  is uploaded by itself.
+- **Delete the app from the Home Screen and add it again,** then sign in: everything is back.
+- **A second Google account** on the other phone gets its own, empty account and its own areas.
+
+**Phase 2.** Checked on the phone on 2026-12-21:
+
+- The icon and the name "Workout" on the Home Screen, and the app opens without Safari's bars.
+- The date line at the top is clear of the clock, and the buttons at the bottom are clear of the
+  home bar.
+- The kg field brings up the number keyboard with a decimal key, and the reps field the one with
+  digits only.
+- **Flight mode on:** the app still opens, and a workout can be logged and finished.
+- **Export backup** opens the share sheet with "Save to Files", and **Import backup** can pick that
+  file again.
+- Switching to another app in the middle of a workout and coming back keeps every set.
 
 ## Try it on the computer
 
@@ -31,13 +132,120 @@ node tools/serve.mjs
 ```
 
 Then open http://localhost:8080 in a browser. Press F12 and switch to the phone view to see it at
-iPhone size. Workouts typed here stay in that browser and have nothing to do with the phone.
+iPhone size. Workouts typed here stay in that browser and have nothing to do with the phone. Once
+the Firebase project is set up, signing in works here too, with the same account as on the phone.
 
-## Put it online (GitHub Pages)
+## Sending a change to the phone
+
+1. Change the files, and run the tests (below).
+2. Set `VERSION` at the top of `js/app.js`. It is shown at the bottom of the settings screen, so I
+   can see which version the phone runs.
+3. Commit and push. GitHub Pages is updated about a minute later.
+4. The phone downloads the new version in the background the next time the app is opened with a
+   connection, and Today says "A new version is downloaded". It is used from the next start.
+
+A new file of the app must also be added to the `FILES` list in `sw.js`, or it is missing offline.
+
+## What's in the folder
+
+| File | What it is |
+|---|---|
+| `index.html`, `css/app.css` | **The app:** the page and the Clean list look |
+| `js/logic.js` | The rules from `EXERCISES.md`: suggestion, still tired, session building, hints. No screen code, so the tests can run it. |
+| `js/app.js` | The screens and what the buttons do |
+| `js/store.js` | Saving on the phone, backup export and import |
+| `js/sync.js` | What goes up to the account and what comes down, and how the two are merged. No screen code. |
+| `js/cloud.js` | The only file that talks to Firebase: signing in, reading and writing the account |
+| `js/google.js` | The Google sign-in by sending the page to Google and back |
+| `js/firebase-config.js` | Which Firebase project the app uses. `null` until the project exists. |
+| `firestore.rules` | The security rules to paste into the Firebase console |
+| `vendor/firebase/` | The Firebase web SDK (three files), kept here so the app loads offline. Apache 2.0 licence. |
+| `sw.js` | Service worker: offline loading and updates |
+| `manifest.webmanifest`, `icons/` | Name and icon for the Home Screen (`icons/icon.svg` is the drawing) |
+| `data/exercises.json` | The exercise list as data: 82 exercises with the muscles each one trains, and the areas with their slots |
+| `assets/muscle-figure/` | Body figures (male and female, front and back) with each muscle as its own shape. MIT licence. |
+| `assets/fonts/` | The Inter font, so the app looks the same offline. SIL Open Font License. |
+| `tools/serve.mjs` | Shows the app on the computer |
+| `tests/` | Tests of the rules and of the sync, and two click-throughs of the whole app |
+| `idea.txt` | My original idea |
+| `DECISIONS.md` | **Everything agreed, and why.** The main reference. |
+| `ROADMAP.md` | The phases, what each one includes, and when each is done |
+| `EXERCISES.md` | Exercise list, how a session is built, and the research behind it |
+| `design/clean-list/` | The approved prototype: 21 screenshots and its source, which is a spec to read (see its README) |
+| `CLAUDE.md` | Instructions for Claude Code |
+
+## Tests
+
+```
+node --test tests/logic.test.mjs tests/sync.test.mjs
+```
+
+- `logic.test.mjs` checks the rules against `EXERCISES.md`: the suggestion, the 48-hour rule, the
+  heavy lift staying for 3 sessions, the hints, and that 12 weeks of 3 sessions bring every area
+  round about every 9 days.
+- `sync.test.mjs` checks what goes up to the account and what comes down: a first sign-in, a new
+  phone, a used phone meeting a used account, a failed upload, importing a backup. It also checks
+  the Google sign-in address, and that Phase 2 data still loads.
+
+```
+node tools/serve.mjs 8765 --no-account
+$env:PUPPETEER_DIR = "<a folder with puppeteer-core in node_modules>"
+node tests/e2e.mjs http://localhost:8765/ <folder for screenshots>
+node tests/e2e-account.mjs http://localhost:8765/ <folder for screenshots>
+```
+
+- `e2e.mjs` clicks through the whole app in a headless Edge at iPhone size: the welcome screen, a
+  first workout, replace, remove and undo, add and search, save, saved workouts, pull-up
+  assistance, backup and restore, opening offline, and getting a new version.
+- `e2e-account.mjs` clicks through everything about the account: a Phase 2 phone signing in,
+  uploads, working without a connection, a new phone, signing out, a second person with her own
+  areas, and importing a backup into an account. It uses a stand-in for Google and Firebase, so it
+  does not show that the real sign-in works. It only loads the real `js/cloud.js` to see that the
+  Firebase files start up.
+
+Both need `puppeteer-core`, which is not part of this project. `--no-account` makes the test server
+leave out the Firebase project, so the tests never contact the real account.
+
+## How the account works
+
+- **The phone is the working copy.** The app reads and writes the data on the phone, exactly as in
+  Phase 2, so it is as fast as before and works in the basement. The account is the safe copy.
+- **Uploading and downloading** happen in the background: after a workout is finished, after a
+  setting changes, when the app is opened, and when the connection comes back.
+- **In the account** each person has their own part: `users/<id>` with the areas, figure, hidden
+  exercises and saved workouts, and `users/<id>/workouts/<id>` with one finished workout each.
+- **A workout in progress** stays on the phone until it is finished.
+- **Signing out** takes the workouts off the phone. It is refused while something is not uploaded.
+
+## How the app differs from the prototype
+
+The prototype used fixed sample sessions and invented history. The app builds sessions from the
+rules and starts with no history. Everything the prototype showed is in the app. These things are
+new or different (the reasons are in `DECISIONS.md`):
+
+- **A welcome screen** on a new phone: choose the areas and the figure, or sign in to get everything
+  back.
+- **Account & settings** is a new screen, opened from the bottom of Today: the account, export and
+  import, my areas, the figure, hidden exercises, the version.
+- **Today says where the workouts are kept:** in the account, waiting to be uploaded, or only on
+  the phone.
+- **"Add exercise" has a search field.** It looks through every exercise, by name, slot or muscle.
+- **Pull-ups and dips** have a switch "Added weight / Assisted", because the iPhone number keyboard
+  has no minus key.
+- **Dumbbell hints** say "try the next dumbbell up" instead of naming a weight.
+- **A new exercise** needs its kg typed once: the next sets take the kg of the set above when
+  ticked.
+- **"Remove from saved"** needs two taps.
+- **Recovery counts in days:** an area is tired on the day its muscles were trained and the day
+  after.
+
+## How it was put online (GitHub Pages)
+
+Done on 2026-12-21. Kept here in case it has to be done again.
 
 1. **Create a repository** on github.com, for example `workout`. It must be **public**: GitHub Pages
    is only free for public repositories. That makes the app's code and these notes readable by
-   anyone. The workouts are not in it: they stay on the phone.
+   anyone. The workouts are not in it.
 2. **Push this folder** to it. In PowerShell, in this folder (`<user>` is the GitHub user name):
 
    ```
@@ -60,103 +268,6 @@ iPhone size. Workouts typed here stay in that browser and have nothing to do wit
    always open it from the icon. Safari and the Home Screen app each keep their own data, so a
    workout logged in Safari does not show up in the app.
 
-## Phone checklist
-
-These could not be tested on the computer:
-
-- The icon and the name "Workout" on the Home Screen, and the app opens without Safari's bars.
-- The date line at the top is clear of the clock, and the buttons at the bottom are clear of the
-  home bar.
-- The kg field brings up the number keyboard with a decimal key, and the reps field the one with
-  digits only.
-- **Flight mode on:** the app still opens, and a workout can be logged and finished.
-- **Export backup** opens the share sheet with "Save to Files", and **Import backup** can pick that
-  file again.
-- Switching to another app in the middle of a workout and coming back keeps every set.
-
-## Sending a change to the phone
-
-1. Change the files, and run the tests (below).
-2. Set `VERSION` at the top of `js/app.js`. It is shown under Backup & settings, so I can see which
-   version the phone runs.
-3. Commit and push. GitHub Pages is updated about a minute later.
-4. The phone downloads the new version in the background the next time the app is opened with a
-   connection, and Today says "A new version is downloaded". It is used from the next start.
-
-A new file of the app must also be added to the `FILES` list in `sw.js`, or it is missing offline.
-
-## What's in the folder
-
-| File | What it is |
-|---|---|
-| `index.html`, `css/app.css` | **The app:** the page and the Clean list look |
-| `js/logic.js` | The rules from `EXERCISES.md`: suggestion, still tired, session building, hints. No screen code, so the tests can run it. |
-| `js/app.js` | The screens and what the buttons do |
-| `js/store.js` | Saving on the phone, backup export and import |
-| `sw.js` | Service worker: offline loading and updates |
-| `manifest.webmanifest`, `icons/` | Name and icon for the Home Screen (`icons/icon.svg` is the drawing) |
-| `data/exercises.json` | The exercise list as data: 82 exercises with the muscles each one trains, and the areas with their slots |
-| `assets/muscle-figure/` | Body figures (male and female, front and back) with each muscle as its own shape. MIT licence. |
-| `assets/fonts/` | The Inter font, so the app looks the same offline. SIL Open Font License. |
-| `tools/serve.mjs` | Shows the app on the computer |
-| `tests/` | Tests of the rules, and a click-through of the whole app |
-| `idea.txt` | My original idea |
-| `DECISIONS.md` | **Everything agreed, and why.** The main reference. |
-| `ROADMAP.md` | The phases, what each one includes, and when each is done |
-| `EXERCISES.md` | Exercise list, how a session is built, and the research behind it |
-| `design/clean-list/` | The approved prototype: 21 screenshots and its source, which is a spec to read (see its README) |
-| `CLAUDE.md` | Instructions for Claude Code |
-
-## Tests
-
-```
-node --test tests/logic.test.mjs
-```
-
-checks the rules against `EXERCISES.md`: the suggestion, the 48-hour rule, the heavy lift staying
-for 3 sessions, the hints, and that 12 weeks of 3 sessions bring every area round about every 9
-days.
-
-```
-node tools/serve.mjs 8765
-$env:PUPPETEER_DIR = "<a folder with puppeteer-core in node_modules>"
-node tests/e2e.mjs http://localhost:8765/ <folder for screenshots>
-```
-
-clicks through the whole app in a headless Edge at iPhone size: a first workout, replace, remove and
-undo, add, save, saved workouts, pull-up assistance, backup and restore, opening offline, and
-getting a new version. It needs `puppeteer-core`, which is not part of this project.
-
-## How the app differs from the prototype
-
-The prototype used fixed sample sessions and invented history. The app builds sessions from the
-rules and starts with no history, so the first suggestion is the first area in my list. Everything
-the prototype showed is in the app. These things are new or different (the reasons are in
-`DECISIONS.md`):
-
-- **Backup & settings** is a new screen, opened from the bottom of Today: export and import, the
-  figure, hidden exercises, the version.
-- **Today reminds me to back up** when workouts are only on the phone.
-- **Pull-ups and dips** have a switch "Added weight / Assisted", because the iPhone number keyboard
-  has no minus key.
-- **Dumbbell hints** say "try the next dumbbell up" instead of naming a weight.
-- **A new exercise** needs its kg typed once: the next sets take the kg of the set above when
-  ticked.
-- **"Remove from saved"** needs two taps.
-- **Recovery counts in days:** an area is tired on the day its muscles were trained and the day
-  after.
-
-## Notes for Phase 3
-
-- **The stored data** is one JSON object under the key `workout.v1` in the browser's storage. The
-  backup file is the same object. `js/store.js` describes the fields, and `js/logic.js` the shape of
-  a finished workout.
-- **Each finished workout** has its area, the date and time of its last ticked set, and per exercise
-  the ticked sets as `[kg, reps]`. kg is negative for an assisted pull-up or dip.
-- **Glutes** is in `data/exercises.json` as a draft area. The app only uses the areas in
-  `settings.areas`, which is my four.
-- **Import** of a Phase 2 backup into the account is the first thing Phase 3 needs.
-
 ## The prototype online
 
 The clickable prototype is at https://claude.ai/artifact/CVPCitQV2pZMkeMDoYtqME, but **only the old
@@ -170,3 +281,4 @@ Claude account can open it**. The screenshots in `design/clean-list/screenshots/
   (github.com/yuhonas/free-exercise-db).
 - **Font:** Inter, © The Inter Project Authors, SIL Open Font License 1.1
   (`assets/fonts/LICENSE.txt`).
+- **Firebase JavaScript SDK:** © Google LLC, Apache License 2.0 (`vendor/firebase/LICENSE`).

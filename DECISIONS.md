@@ -1,7 +1,8 @@
 # Workout app: decisions
 
 Last updated: 2026-12-21. Based on `idea.txt` and the Q&A that followed. The build order is in
-`ROADMAP.md`. What was decided while building the app is under "Phase 2 build" at the end.
+`ROADMAP.md`. What was decided while building the app is under "Phase 2 build" and "Phase 3 build"
+at the end.
 
 ## Goal
 
@@ -153,7 +154,7 @@ Decided while building the app. Each one can be changed if it feels wrong in use
 ### Tech
 
 - **Plain HTML, CSS and JavaScript,** with no build tools and no libraries. The app files are in the
-  root of this folder.
+  root of this folder. (Phase 3 adds one library, the Firebase SDK.)
 - **Hosting:** GitHub Pages. It needs a public repository on the free plan. Only code and notes are
   in it: the workouts stay on the phone.
 - **The Inter font is part of the app.** The prototype loaded it from Google, which doesn't work
@@ -221,6 +222,94 @@ Decided while building the app. Each one can be changed if it feels wrong in use
 - **"Remove from saved"** needs two taps, like "Discard this workout".
 - **If the phone can't save,** a red warning shows on every screen.
 
+## Phase 2 closed (2026-12-21)
+
+- **I tried the app and approved it the same day** ("it feels very good"), and moved on to Phase 3
+  without the 2–3 weeks of use the roadmap asked for.
+- **One request from using it:** a search in "Add exercise". It looks through every exercise, also
+  the ones of areas that aren't mine. All typed words must be in the name, the slot or the main
+  muscles. Exercises that are already in the workout are named below the results.
+
+## Phase 3 build (2026-12-21)
+
+Decided while building the account. The real sign-in is not tried yet: see "Not tested" below.
+
+### The phone and the account
+
+- **The phone stays the working copy.** The app reads and writes the data on the phone, as in Phase
+  2, and uploads and downloads in the background. It is as fast as before, works in the basement,
+  and without a Firebase project it behaves exactly like Phase 2.
+- **A workout never changes after it is finished,** so merging is simple: a workout that is missing
+  on one side is copied to the other.
+- **Areas, figure, hidden exercises and saved workouts** are kept as one profile. The newer one
+  wins. The first time a phone and an account meet, the lists of both are joined and the account's
+  settings win, so nothing is thrown away.
+- **The first sign-in adopts what is on the phone.** That is how my Phase 2 workouts get into my
+  account: sign in, and they are uploaded. No export and import is needed for that.
+- **A workout in progress** stays on the phone until it is finished.
+- **Signing out takes the workouts off the phone,** and is refused while something isn't uploaded.
+- **Another account on a phone with workouts still waiting** is turned away, so the workouts of two
+  people are never mixed.
+- **Import while signed in adds** the file's workouts to the account. Signed out, it replaces what
+  is on the phone, as before.
+- **The backup button stays.** Signed in, a backup file is an extra copy and Today no longer nags
+  about it.
+
+### Signing in
+
+- **Signing in sends the whole page to Google and back.** A pop-up, the usual way, is unreliable in
+  an iPhone Home Screen app. Firebase's own redirect needs the app to be hosted by Firebase.
+- **Hosting stays on GitHub Pages.** The address, the Home Screen icon and the data on my phone stay
+  as they are.
+- **The risk:** Google calls using its sign-in address directly "discouraged" and steers new apps
+  to its own library, which works with pop-ups. There is no end date, and people who are signed in
+  stay signed in. If Google ever stops it, or it doesn't work on the iPhone, the fallback is to
+  move the app to Firebase Hosting (free) and use Firebase's redirect. The app's address would
+  change, and the phones would sign in again at the new address.
+- **Anyone with a Google account could sign in** and would get their own empty account. The rules
+  in the Firebase console can limit the project to our two addresses. The addresses are kept in the
+  console, not in this public repository.
+- **The Firebase values in `js/firebase-config.js` are public by design.** They say which project
+  the app talks to. The rules decide who may read and write what: everyone only their own data.
+
+### Tech
+
+- **Firebase SDK:** three files of version 13.5.1 are kept in `vendor/firebase/`, so the app loads
+  offline. It is the only library in the app.
+- **The small database part of the SDK** (Firestore Lite) is used. The big one brings its own
+  offline store, which the app doesn't need because the phone already has all the data.
+- **`js/cloud.js` is the only file that touches Firebase.** What to upload and how to merge is in
+  `js/sync.js`, which is tested without Firebase.
+
+### Two people
+
+- **A welcome screen on a new phone:** choose the areas and the figure, or sign in to get everything
+  back. Someone who already has workouts never sees it.
+- **The menu of areas is the five in the exercise list:** my four and Glutes. Each person ticks
+  their own. "My areas" in the settings changes it later, and at least one must stay.
+- **Glutes and Legs share the glutes,** so one blocks the other for the 48 hours.
+
+### The Firebase project (set up 2026-12-22)
+
+- **Project `workout-59a4f`,** on the free plan, with the database in Europe (`eur3`). The
+  location cannot be changed later.
+- **Any Google account can sign in** and gets its own empty account. Limiting the project to our
+  two addresses is still open. It is done in the rules in the Firebase console.
+- **The four values of the project are in `js/firebase-config.js`,** the apiKey too. I asked
+  whether the key could stay out of the public repository. It can't: the app needs it to sign in,
+  and GitHub Pages serves what is in the repository. So it is published, and limited in the Google
+  Cloud console to requests from the app's address and from `http://localhost:8080`.
+- **The tests never touch the real project.** The test server leaves it out (`--no-account`), and
+  the account click-through uses a stand-in.
+
+### Not tested
+
+- **The real Google sign-in and the real database.** Everything about the account was tested
+  against a stand-in, and the Firebase files were only checked to start up. Java isn't installed on
+  this computer, so Firebase's own test server couldn't be used.
+- **The sign-in inside the iPhone Home Screen app.** This is the first thing to try on the phone.
+
 ## Open questions
 
-- **My girlfriend's exact areas,** e.g. glutes alone, or glutes & hamstrings.
+- **My girlfriend's exact areas.** She can pick from the five now. Open is whether she wants an
+  area that doesn't exist yet, e.g. glutes & hamstrings, or back without biceps.

@@ -1,6 +1,6 @@
 // Clicks through the whole app in a headless browser at iPhone size and checks what it shows.
 //
-//   node tools/serve.mjs 8765                (in another terminal)
+//   node tools/serve.mjs 8765 --no-account   (in another terminal)
 //   node tests/e2e.mjs http://localhost:8765/ <folder for screenshots>
 //
 // Needs puppeteer-core and Microsoft Edge. puppeteer-core is not part of this project:
@@ -44,6 +44,12 @@ const iso = (daysBack, hour = 18) => { const d = new Date(); d.setDate(d.getDate
 await page.goto(url, { waitUntil: 'networkidle0' });
 await page.evaluate(() => localStorage.clear());
 await page.reload({ waitUntil: 'networkidle0' });
+equal('first start: the welcome screen', await text('.welcome h1'), 'Welcome');
+equal('welcome: every area is offered, the four of the usual split are chosen', await page.$$eval('.choose', (els) => els.map((e) => e.querySelector('.txt span').innerText + ':' + e.getAttribute('aria-pressed'))), ['Chest & triceps:true', 'Back & biceps:true', 'Legs:true', 'Shoulders & arms:true', 'Glutes:false']);
+equal('welcome: the muscles of an area', (await texts('.choose .status'))[1], 'Lats, upper back, biceps');
+equal('welcome: no account part while no project is set', await count('.welcome .card'), 0);
+await shot('00-welcome');
+await tapText('.welcome .btn', 'Start');
 equal('first start: suggested area', await text('.hero h2'), 'Chest & triceps');
 equal('first start: eyebrow', await text('.hero .eyebrow'), 'SUGGESTED');
 equal('first start: sub', await text('.hero .sub'), 'Not trained yet');
@@ -198,6 +204,40 @@ await tap('.ex .round', 11);                     // replacing the added calf rai
 equal('added exercise: replacements come from its own slot', (await page.$$eval('.sheet.swap .pick', (els) => els.map((e) => e.dataset.id))).sort(), ['presscalf', 'seatcalf', 'smithcalf']);
 await tapText('.sheet.swap .btn', 'Cancel');
 await shot('12-six-exercises', true);
+
+// Searching in the add sheet looks through every exercise, by name, slot or main muscle
+const found = () => page.$$eval('.sheet.add .pick', (els) => els.map((e) => e.dataset.id));
+await tapText('.session .btn', 'Add exercise');
+await settle();
+equal('search: the clear button is hidden while the field is empty', await page.$eval('.find .clear', (b) => b.hidden), true);
+await type('.find input', 0, 'curl');
+check('search: finds the curls of other areas', ['ezcurl', 'inccurl', 'seatedcurl', 'lyingcurl'].every((id) => true) && (await found()).includes('ezcurl') && (await found()).includes('seatedcurl'), (await found()).join());
+check('search: only matches are listed', (await texts('.sheet.add .pick .txt > span:first-child')).every((n) => /curl/i.test(n)));
+equal('search: grouped under their areas', await texts('.sheet.add .areaname'), ['Back & biceps', 'Legs']);
+equal('search: no "other areas" button while searching', await count('.sheet.add .more'), 0);
+equal('search: typing keeps the keyboard', await page.evaluate(() => document.activeElement.dataset.in), 'find');
+await shot('12b-search');
+await type('.find input', 0, 'Triceps OVERHEAD');
+const inWorkout = (await stored()).current.items.map((x) => x.id);
+equal('search: several words, any case, also in the slot name', (await found()).sort(), ['ohcable', 'ohdb', 'ohez'].filter((id) => !inWorkout.includes(id)).sort());
+check('search: says what is already in the workout', (await text('.sheet.add .foot')).startsWith('Already in this workout: '), await text('.sheet.add .foot'));
+await type('.find input', 0, 'calves');
+equal('search: by muscle', await found(), ['seatcalf', 'presscalf', 'smithcalf']);
+await type('.find input', 0, 'hip thrust');
+equal('search: also areas that are not mine', [await texts('.sheet.add .areaname'), await found()], [['Glutes'], ['hipthrust', 'machthrust', 'smiththrust']]);
+await type('.find input', 0, 'zzz');
+equal('search: nothing found', await text('.sheet.add .empty'), 'No exercise matches “zzz”.');
+await tap('.find .clear');
+equal('search: cleared', [await page.$eval('.find input', (i) => i.value), (await texts('.sheet.add .label')).length, await count('.sheet.add .more')], ['', 5, 1]);
+await type('.find input', 0, 'face');
+await tap('.sheet.add .pick');
+equal('search: the found exercise is added', (await stored()).current.items.map((x) => x.id)[6], 'facepull');
+await tap('.ex .round', 13);
+await tapText('.sheet.swap button.red', 'Remove from');
+equal('search: and removed again', await count('.ex'), 6);
+await tapText('.session .btn', 'Add exercise');
+equal('search: empty again the next time', await page.$eval('.find input', (i) => i.value), '');
+await tap('.sheet.add .round.x');
 
 // ---------- 5. Leaving and coming back ----------
 await tap('.back');
@@ -384,6 +424,8 @@ equal('export: reminder gone', await text('.rowbtn:last-of-type .status'), 'Last
 
 await page.evaluate(() => localStorage.clear());
 await page.reload({ waitUntil: 'networkidle0' });
+equal('wiped phone: starts from the beginning', await text('.welcome h1'), 'Welcome');
+await tapText('.welcome .btn', 'Start');
 equal('wiped phone: empty', await text('.hero .sub'), 'Not trained yet');
 await tapText('.rowbtn', 'Backup');
 const junk = path.join(shots, 'not-a-backup.json');
