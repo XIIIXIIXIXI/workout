@@ -1,11 +1,11 @@
 // The screens. Markup, colours and behaviour follow the approved prototype in design/clean-list/Main.dc.html.
 // The rules live in logic.js, the stored data in store.js, and what goes to the account in sync.js.
 
-import { rules, daysAgo, num, kgText, many } from './logic.js';
+import { rules, daysAgo, num, kgText, many, clockText, durationText } from './logic.js';
 import * as store from './store.js';
 import * as sync from './sync.js';
 
-const VERSION = '3.0 · 22 Dec 2026';
+const VERSION = '3.2 · 23 Dec 2026';
 
 // A sign-in comes back from Google with a token at the end of the address. Take it out of the address at once.
 const arrived = location.hash;
@@ -35,6 +35,27 @@ const repText = (id) => EX[id].reps + (/leg/.test(EX[id].reps) ? '' : ' reps');
 const lastText = (id) => { const p = past[id]; return p ? 'Last ' + kgText(p.sets[0][0]) + ' kg × ' + p.sets[0][1] + ' · ' + day(p.date) : 'Never done'; };
 const blank = () => ({ kg: '', reps: '', done: false });
 const signedKg = (it, s) => it.assist && num(s.kg) ? -num(s.kg) : num(s.kg);
+
+// Exercises that lift part of the body ("body" in the exercise data is the share of the body weight:
+// 0.6 for a back extension, 1 for a pull-up). What is really lifted is that share of the body weight
+// plus the weight in the hands, or minus the help of an assisted machine.
+const bodyShare = (id) => (D.settings.bodyKg && EX[id].body ? Math.round(EX[id].body * D.settings.bodyKg * 10) / 10 : 0);
+const realText = (it, s) => {
+  const kg = num(s.kg), share = bodyShare(it.id);
+  return share && kg >= 0 ? '= ' + kgText(share + (it.assist ? -kg : kg)) + ' kg' : '';
+};
+function bodyNote(id, assist) {
+  const e = EX[id], share = bodyShare(id), percent = Math.round(e.body * 100);
+  const body = share ? 'Your body adds ' + kgText(share) + ' kg' + (percent < 100 ? ' (' + percent + '% of it). ' : '. ')
+    : 'This lifts ' + (percent < 100 ? percent + '% of' : 'all of') + ' your body. Type your body weight to see the real weight. ';
+  return body + (assist ? 'kg is the help from the machine, and is taken off.' : e.addedKg ? 'kg is what you add: 0 = nothing.' : 'kg is what you hold: 0 = nothing.');
+}
+const bodyField = (cls) => `<label class="bodyrow${cls}"><span class="grow">Body weight</span><input inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="–" aria-label="Your body weight in kg" value="${D.settings.bodyKg ? esc(String(D.settings.bodyKg)) : ''}" data-in="body"><span>kg</span></label>`;
+// After the body weight changed: the notes and the real weights on screen, without redrawing (the keyboard stays)
+function refreshBody() {
+  document.querySelectorAll('[data-note]').forEach((el) => { el.textContent = bodyNote(el.dataset.note, el.dataset.assist === '1'); });
+  document.querySelectorAll('.real').forEach((el) => { const it = D.current.items[+el.dataset.i]; el.textContent = realText(it, it.sets[+el.dataset.j]); });
+}
 const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isInstalled = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
@@ -152,7 +173,7 @@ function keeping(now) {
 
 // The rows to choose areas from, on the first-run screen and in the settings
 function areaRows() {
-  return Object.keys(AREAS).map((a) => `<button class="area choose" data-act="toggleArea" data-area="${a}" aria-pressed="${D.settings.areas.includes(a)}">
+  return Object.keys(AREAS).filter((a) => !AREAS[a].extra).map((a) => `<button class="area choose" data-act="toggleArea" data-area="${a}" aria-pressed="${D.settings.areas.includes(a)}">
 <span class="txt"><span>${esc(AREAS[a].name)}</span><span class="status quiet">${AREAS[a].main.map((m, i) => i ? MUSCLES[m].toLowerCase() : MUSCLES[m]).join(', ')}</span></span>
 <span class="dot">${ICON.check}</span></button>`).join('');
 }
@@ -218,7 +239,7 @@ function setRow(it, i, s, j, now) {
   return `<tr class="${s.done ? 'done' : now ? 'now' : ''}">
 <th scope="row">${j + 1}</th>
 <td class="prev">${prev ? kgText(prev[0]) + ' × ' + prev[1] : '–'}</td>
-<td class="in"><input inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Set ${j + 1} kg, ${name}" value="${esc(s.kg)}" data-in="kg" ${at}${lock}${need && !need.kgOk ? ' class="need"' : ''}></td>
+<td class="in"><input inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Set ${j + 1} kg, ${name}" value="${esc(s.kg)}" data-in="kg" ${at}${lock}${need && !need.kgOk ? ' class="need"' : ''}>${EX[it.id].body ? `<small class="real" ${at}>${realText(it, s)}</small>` : ''}</td>
 <td class="in"><input inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Set ${j + 1} reps, ${name}" value="${esc(s.reps)}" data-in="reps" ${at}${lock}${need && !need.repsOk ? ' class="need"' : ''}></td>
 <td><button class="tick" data-act="tick" ${at} aria-label="Set ${j + 1} done, ${name}" aria-pressed="${s.done}"><span>${ICON.check}</span></button></td>
 </tr>`;
@@ -231,10 +252,11 @@ function sessionScreen() {
     const e = EX[it.id], p = past[it.id], h = L.hint(it.id, p), name = esc(e.name);
     const rows = it.sets.map((s, j) => { const now = !s.done && current; if (now) current = false; return setRow(it, i, s, j, now); }).join('');
     const canRemove = it.sets.length > 3 && !it.sets[it.sets.length - 1].done;
-    const added = !e.addedKg ? '' : `<div class="seg slim" role="group" aria-label="How the kg counts">
+    const added = !e.body ? '' : (!e.addedKg ? '' : `<div class="seg slim" role="group" aria-label="How the kg counts">
 <button data-act="assist" data-i="${i}" data-on="0" aria-pressed="${!it.assist}">Added weight</button>
 <button data-act="assist" data-i="${i}" data-on="1" aria-pressed="${!!it.assist}">Assisted</button>
-</div><p class="fine">${it.assist ? 'kg is the help from the machine. It is saved as a minus.' : 'kg is the weight you add. 0 = bodyweight only.'}</p>`;
+</div>`) + (D.settings.bodyKg ? '' : bodyField(''))
+      + `<p class="fine" data-note="${it.id}" data-assist="${it.assist ? 1 : 0}">${bodyNote(it.id, it.assist)}</p>`;
     return `<section class="ex">
 <div class="top">
 <div class="txt"><h2>${name}</h2><p>${many(it.sets.length, 'set')} · ${repText(it.id)} · ${p ? 'last ' + day(p.date) : 'new'}</p></div>
@@ -243,8 +265,8 @@ ${infoButton('ex', it.id, 'Muscles in ' + e.name, 'round', 22)}
 </div>
 ${h ? `<p class="hint${h.blue ? ' tint' : ''}">${h.text}${h.bold ? ` <strong>${h.bold}</strong>` : ''}</p>` : ''}
 ${added}
-<table class="sets">
-<thead><tr><th scope="col" style="width:12%">Set</th><th scope="col" style="width:32%">Previous</th><th scope="col" style="width:22%">${e.addedKg ? (it.assist ? '− kg' : '+ kg') : 'kg'}</th><th scope="col" style="width:20%">Reps</th><th scope="col" style="width:14%">Done</th></tr></thead>
+<table class="sets${e.body ? ' tall' : ''}">
+<thead><tr><th scope="col" style="width:12%">Set</th><th scope="col" style="width:32%">Previous</th><th scope="col" style="width:22%">${e.body ? (it.assist ? '− kg' : '+ kg') : 'kg'}</th><th scope="col" style="width:20%">Reps</th><th scope="col" style="width:14%">Done</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
 <div class="setbtns">
@@ -256,7 +278,7 @@ ${canRemove ? `<button class="less" data-act="removeSet" data-i="${i}">Remove se
   const n = ses.items.length, any = ses.items.some((x) => x.sets.some((s) => s.done));
   const w = D.saved.find((x) => x.id === ses.savedId);
   return `<main class="screen session">
-<nav>${backButton('Today', 'home')}<span class="progress">${ses.items.filter((x) => x.sets.every((s) => s.done)).length} of ${n} done</span></nav>
+<nav>${backButton('Today', 'home')}<span class="clock" id="clock" role="timer" aria-label="Time since the workout was started">${clockText(Date.now() - new Date(ses.started).getTime())}</span><span class="progress">${ses.items.filter((x) => x.sets.every((s) => s.done)).length} of ${n} done</span></nav>
 <header class="head">
 <div class="txt"><h1>${esc(AREAS[ses.area].name)}</h1><p>${w ? 'Saved workout: ' + esc(w.name) : 'About ' + n * 10 + ' min · ' + many(n, 'exercise')}</p></div>
 ${infoButton('session', '', 'Show the muscles in this workout', 'round big', 26)}
@@ -276,7 +298,8 @@ function finishScreen() {
     const text = !did.length ? 'Not done'
       : did.every((s) => s[0] === did[0][0]) ? kgText(did[0][0]) + ' kg × ' + did.map((s) => s[1]).join(', ')
       : did.map((s) => kgText(s[0]) + ' kg × ' + s[1]).join(', ');
-    return `<div class="r"><div class="txt"><span class="n">${esc(EX[it.id].name)}</span><span class="d">${text}</span></div><span class="chg${c.up ? ' up' : ''}">${c.text}</span></div>`;
+    const real = did.length && bodyShare(it.id) ? ' · ' + kgText(bodyShare(it.id) + Math.max(...did.map((s) => s[0]))) + ' kg with your body' : '';
+    return `<div class="r"><div class="txt"><span class="n">${esc(EX[it.id].name)}</span><span class="d">${text}${real}</span></div><span class="chg${c.up ? ' up' : ''}">${c.text}</span></div>`;
   }).join('');
   const w = savedOf(ses);
   const save = w ? `<div class="savedline">
@@ -288,7 +311,7 @@ ${ses.savedAs ? '<button class="link" data-act="undoSave">Undo</button>' : ''}
 <button class="btn soft icon" data-act="saveWorkout"${ui.name.trim() ? '' : ' disabled'}>${ICON.bookmark(14, 18, 2.4, 'none')}Save workout</button>`;
   return `<main class="screen finish">
 <nav>${backButton('Keep training', 'keep')}</nav>
-<header class="head"><div class="txt"><h1>Workout complete</h1><p>${esc(AREAS[ses.area].name)} · ${all.filter((s) => s.done).length} of ${all.length} sets</p></div></header>
+<header class="head"><div class="txt"><h1>Workout complete</h1><p>${esc(AREAS[ses.area].name)} · ${all.filter((s) => s.done).length} of ${all.length} sets · ${durationText(Math.max(0, ...all.map((s) => (s.done && s.at) || 0)) - new Date(ses.started).getTime())}</p></div></header>
 <section class="list" aria-label="What you did">${rows}</section>
 <section class="card">${save}</section>
 <button class="btn primary" data-act="done">Done</button>
@@ -332,6 +355,11 @@ ${ui.note ? `<p class="small" role="status">${esc(ui.note)}</p>` : ''}
 <h2 class="label">My areas</h2>
 <div class="list">${areaRows()}</div>
 <p class="foot">Each day the app suggests the one that has rested longest. Keep at least one.</p>
+</section>
+<section class="group">
+<h2 class="label">Body weight</h2>
+<div class="list">${bodyField(' wide')}</div>
+<p class="foot">For exercises that lift part of your body: a back extension lifts about 60% of it, a pull-up or a dip all of it. With your body weight the app shows the real weight you lift.</p>
 </section>
 <section class="group"><h2 class="label">Figure</h2>${figureChoice()}</section>
 <section class="group">
@@ -384,7 +412,7 @@ ${t ? `<p class="tired">${t === 'Recovering' ? esc(AREAS[w.area].name) + ' still
 function addList() {
   const ses = D.current, here = ses.items.map((x) => x.id), shown = new Set(), already = [];
   const words = ui.find.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = (x, slot) => { const hay = (EX[x].name + ' ' + slot.name + ' ' + EX[x].main.map((m) => MUSCLES[m]).join(' ')).toLowerCase(); return words.every((w) => hay.includes(w)); };
+  const found = (x, slot) => { const hay = [EX[x].name, slot.name, ...EX[x].main.map((m) => MUSCLES[m]), ...(EX[x].also || [])].join(' ').toLowerCase(); return words.every((w) => hay.includes(w)); };
   const group = (slot) => {
     const rows = slot.exercises.filter((x) => !shown.has(x) && found(x, slot)).map((x) => {
       shown.add(x);
@@ -393,7 +421,8 @@ function addList() {
     }).join('');
     return rows ? `<h3 class="label">${esc(slot.name)}</h3><div class="list">${rows}</div>` : '';
   };
-  const areas = words.length ? [ses.area, ...D.settings.areas, ...Object.keys(AREAS)] : ui.addAll ? [ses.area, ...D.settings.areas] : [ses.area];
+  const extras = Object.keys(AREAS).filter((a) => AREAS[a].extra);       // exercises that are in no session and are only added by hand
+  const areas = words.length ? [ses.area, ...D.settings.areas, ...Object.keys(AREAS)] : ui.addAll ? [ses.area, ...extras, ...D.settings.areas] : [ses.area, ...extras];
   let body = '';
   for (const a of new Set(areas)) {
     const groups = AREAS[a].slots.map(group).join('');
@@ -681,7 +710,7 @@ const act = {
     const ses = D.current, w = savedOf(ses);
     const lastTick = Math.max(0, ...ses.items.flatMap((it) => it.sets).filter((s) => s.done).map((s) => s.at || 0));
     const date = new Date(lastTick || Date.now()).toISOString();
-    const items = ses.items.map((it) => ({ id: it.id, slot: it.slot, sets: it.sets.filter((s) => s.done).map((s) => [signedKg(it, s), num(s.reps)]) })).filter((it) => it.sets.length);
+    const items = ses.items.map((it) => ({ id: it.id, slot: it.slot, sets: it.sets.filter((s) => s.done).map((s) => [signedKg(it, s), num(s.reps)]), ...(bodyShare(it.id) ? { bodyKg: D.settings.bodyKg } : {}) })).filter((it) => it.sets.length);
     if (items.length) {
       const id = Date.now();
       D.workouts.push({ id, area: ses.area, date, started: ses.started, savedId: w ? w.id : null, items });
@@ -754,9 +783,22 @@ document.addEventListener('input', (ev) => {
     el.closest('.sheet').scrollTop = 0;
     return;
   }
+  if (key === 'body') {
+    const typed = el.value.replace(/[^\d.,]/g, '').slice(0, 5), kg = num(typed);
+    if (typed !== el.value) el.value = typed;
+    D.settings.bodyKg = kg >= 20 && kg <= 300 ? kg : null;
+    document.querySelectorAll('[data-in="body"]').forEach((x) => { if (x !== el) x.value = typed; });
+    refreshBody();
+    if (sync.noteChange(D, profileSeen, Date.now())) profileSeen = sync.profileText(D);
+    ui.unsaved = !store.save(D);
+    if (D.owner) syncSoon();
+    return;
+  }
   const clean = key === 'kg' ? el.value.replace(/[^\d.,]/g, '').slice(0, 6) : el.value.replace(/\D/g, '').slice(0, 3);
   if (clean !== el.value) el.value = clean;
   D.current.items[+el.dataset.i].sets[+el.dataset.j][key] = clean;
+  const real = key === 'kg' && el.parentNode.querySelector('.real');
+  if (real) real.textContent = realText(D.current.items[+el.dataset.i], D.current.items[+el.dataset.i].sets[+el.dataset.j]);
   if (ui.nudge) { ui.nudge = null; document.querySelectorAll('input.need').forEach((x) => x.classList.remove('need')); }
   if (ui.undo) { ui.undo = null; document.querySelectorAll('.undo').forEach((x) => x.remove()); }
   if (store.save(D) === ui.unsaved) { ui.unsaved = !ui.unsaved; render(); }
@@ -777,6 +819,16 @@ if (window.visualViewport) {
   visualViewport.addEventListener('resize', room);
   visualViewport.addEventListener('scroll', room);
 }
+
+// The clock of the workout: how long ago it was started. Only its own text is redrawn, when the second changes.
+function tick() {
+  const el = document.getElementById('clock');
+  if (!el || !D || !D.current) return;
+  const now = clockText(Date.now() - new Date(D.current.started).getTime());
+  if (el.textContent !== now) el.textContent = now;
+}
+setInterval(tick, 250);
+document.addEventListener('visibilitychange', tick);
 
 // A new day may have started while the app was in the background, and the account may have something new
 document.addEventListener('visibilitychange', () => {

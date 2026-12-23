@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { rules, daysAgo } from '../js/logic.js';
+import { rules, daysAgo, clockText, durationText } from '../js/logic.js';
 
 const root = new URL('..', import.meta.url);
 const db = JSON.parse(fs.readFileSync(new URL('data/exercises.json', root), 'utf8'));
@@ -24,6 +24,9 @@ const train = (workouts, area, dayOfMonth, random = seeded(dayOfMonth)) => {
 
 test('data: every slot exercise exists, and every muscle has a name', () => {
   for (const [a, area] of Object.entries(AREAS)) {
+    for (const m of area.main) assert.ok(db.muscles[m], a + ' main muscle ' + m);
+    for (const s of area.slots) for (const id of s.exercises) assert.ok(EX[id], a + ' / ' + s.name + ' / ' + id);
+    if (area.extra) continue;                       // a group of exercises to add by hand, not a training area
     assert.equal(area.slots.length, 5, a + ' has 5 slots');
     assert.equal(area.slots[0].stay, 3, a + ' keeps its heavy lift for 3 sessions');
     for (const m of area.main) assert.ok(db.muscles[m], a + ' main muscle ' + m);
@@ -34,7 +37,21 @@ test('data: every slot exercise exists, and every muscle has a name', () => {
     assert.equal(L.range(id).length, 2, id + ' has a rep range');
     assert.ok(Object.values(AREAS).some((a) => a.slots.some((s) => s.exercises.includes(id))), id + ' is in a slot');
   }
-  assert.equal(Object.keys(EX).length, 82);
+  assert.equal(Object.keys(EX).length, 83);
+});
+
+test('data: extras, and exercises that lift part of the body', () => {
+  assert.deepEqual(Object.keys(AREAS).filter((a) => AREAS[a].extra), ['core']);
+  assert.deepEqual(AREAS.core.slots.map((s) => s.exercises), [['cablecrunch'], ['backext']]);
+  assert.deepEqual([EX.cablecrunch.main, EX.cablecrunch.helps], [['abs'], ['obliques']]);
+  // The share of the body weight that is lifted: head, trunk and arms are about 60% of the body (de Leva 1996)
+  assert.deepEqual(Object.entries(EX).filter(([, e]) => e.body).map(([id, e]) => id + ' ' + e.body).sort(), ['backext 0.6', 'dip 1', 'gluteext 0.6', 'pullup 1']);
+  assert.ok(EX.backext.also.includes('hyperextension'));
+  // They are never part of a generated session of another area, and legs keep the back extension as a hip hinge
+  assert.ok(AREAS.legs.slots[1].exercises.includes('backext'));
+  for (const a of MINE) assert.ok(!AREAS[a].slots.some((s) => s.exercises.includes('cablecrunch')));
+  assert.deepEqual(L.slotOf('cablecrunch', 'chest', undefined, MINE), ['core', 0]);
+  assert.deepEqual(L.slotOf('backext', 'back', undefined, MINE), ['legs', 1]);
 });
 
 test('data: 4 sets for side shoulders and calves, 3 for everything else', () => {
@@ -263,6 +280,14 @@ test('muscles of a workout: sets per main muscle, and the ones that also work', 
   assert.deepEqual(m.count.upperBack, { sets: 6, exercises: 2 });
   assert.deepEqual(m.count.biceps, { sets: 3, exercises: 1 });
   assert.deepEqual(m.helps, ['rearDelt', 'triceps', 'forearms']);
+});
+
+test('the clock of a workout, and its length in words', () => {
+  const s = 1000, min = 60 * s, h = 60 * min;
+  assert.deepEqual([0, 7 * s, 59 * s, min, 23 * min + 41 * s, 59 * min + 59 * s + 999].map(clockText), ['0:00', '0:07', '0:59', '1:00', '23:41', '59:59']);
+  assert.deepEqual([h, h + 5 * min + 9 * s, 21 * h + 14 * min + 5 * s].map(clockText), ['1:00:00', '1:05:09', '21:14:05']);
+  assert.equal(clockText(-5000), '0:00', 'a clock that was set back does not show a minus');
+  assert.deepEqual([0, 20 * s, 52 * min, 59 * min + 40 * s, h, h + 5 * min, 2 * h + 30 * min].map(durationText), ['1 min', '1 min', '52 min', '1 h', '1 h', '1 h 5 min', '2 h 30 min']);
 });
 
 test('last time: the newest numbers win', () => {

@@ -166,6 +166,8 @@ equal('connection back: Today is calm again', await rowStatus(), 'Everything is 
 await tapText('.rowbtn', 'Account');
 await tapText('.settings .seg button', 'Female');
 check('the figure choice is uploaded', await until(() => account('u1').profile.settings.sex === 'female'));
+await type('.settings .bodyrow input', 0, '78');
+check('the body weight is uploaded', await until(() => account('u1').profile.settings.bodyKg === 78));
 await tap('.back');
 await tap('.rowbtn');
 await tap('.savedrow', 1);
@@ -184,7 +186,7 @@ check('new phone: everything comes back', await until(async () => ((await stored
 await until(async () => (await text('.home h1')) === 'Today');
 equal('new phone: no welcome, straight to Today', await text('.home h1'), 'Today');
 d = await stored();
-equal('new phone: profile restored', [d.settings.sex, d.never, d.saved.map((s) => s.name), d.setup, d.unsynced], ['female', ['seatcalf'], ['Heavy legs'], true, []]);
+equal('new phone: profile restored', [d.settings.sex, d.settings.bodyKg, d.never, d.saved.map((s) => s.name), d.setup, d.unsynced], ['female', 78, ['seatcalf'], ['Heavy legs'], true, []]);
 equal('new phone: last time\'s numbers are back', d.workouts[2].items[0].sets, [[60, 8], [60, 7], [60, 6]]);
 check('new phone: the suggestion knows the history', (await text('.hero .sub')).startsWith('Last trained '), await text('.hero .sub'));
 equal('new phone: nothing was uploaded twice', account('u1').workouts.size, 6);
@@ -211,7 +213,7 @@ await shot('35-welcome-second-person', true);
 await tapText('.welcome .btn', 'Start');
 equal('second person: Today uses her areas', [await text('.hero h2'), await texts('.area .txt > span:first-child')], ['Legs', ['Glutes']]);
 check('second person: her choices are uploaded', await until(() => !!account('u2').profile && account('u2').profile.setup === true));
-equal('second person: profile', account('u2').profile.settings, { sex: 'female', areas: ['legs', 'glutes'] });
+equal('second person: profile', account('u2').profile.settings, { sex: 'female', areas: ['legs', 'glutes'], bodyKg: null });
 await tapText('.area', 'Glutes');
 d = await stored();
 equal('glutes session: one exercise per glutes slot', d.current.items.map((it) => it.slot), [0, 1, 2, 3, 4].map((i) => ['glutes', i]));

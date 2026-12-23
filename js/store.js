@@ -5,7 +5,7 @@ const KEY = 'workout.v1';
 
 export const empty = () => ({
   app: 'workout', version: 1,
-  settings: { sex: 'male', areas: ['chest', 'back', 'legs', 'shoulders'] },
+  settings: { sex: 'male', areas: ['chest', 'back', 'legs', 'shoulders'], bodyKg: null },     // bodyKg: for exercises that lift part of the body
   never: [],        // exercise ids hidden with "Never suggest again"
   workouts: [],     // finished workouts, oldest first (the shape is described in logic.js)
   saved: [],        // saved workouts: { id, name, area, ex: [ids], sets: [counts], lastDone }

@@ -40,7 +40,7 @@ test('a new phone: signing in brings everything back, in date order', () => {
   const profile = { rev: 9000, setup: true, settings: { sex: 'female', areas: ['legs', 'glutes'] }, never: ['seatcalf'], saved: [savedWorkout(11, 'Heavy legs')] };
   assert.equal(sync.mergePull(D, { profile, workouts: [workout(2, 9), workout(1, 2)], stamp: 77 }, 10000), true);
   assert.deepEqual(D.workouts.map((w) => w.id), [1, 2]);
-  assert.deepEqual(D.settings, { sex: 'female', areas: ['legs', 'glutes'] });
+  assert.deepEqual(D.settings, { sex: 'female', areas: ['legs', 'glutes'], bodyKg: null }, 'what the account does not know yet keeps its value');
   assert.equal(D.setup, true);
   assert.deepEqual(D.saved.map((s) => s.id), [11]);
   assert.deepEqual(D.never, ['seatcalf']);

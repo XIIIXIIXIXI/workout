@@ -5,7 +5,8 @@
 "back": {"name":"Back & biceps","main":["lats","upperBack","biceps"],"slots":[{"name":"Vertical pull","exercises":["latwide","latclose","latmach","pullup"],"sets":3,"stay":3},{"name":"Heavy row","exercises":["csdbrow","bbrow","tbar","machrow","sealrow"],"sets":3},{"name":"Back from another angle","exercises":["cablerow","onedbrow","onecable","straightarm","pullover"],"sets":3},{"name":"Biceps, stretched","exercises":["inccurl","bayesian","preacher"],"sets":3},{"name":"Biceps or forearms","exercises":["ezcurl","hammer","cablecurl","dbcurl"],"sets":3}]},
 "legs": {"name":"Legs","main":["quads","hamstrings","glutes","calves"],"slots":[{"name":"Heavy squat","exercises":["squat","hack","legpress","smithsquat"],"sets":3,"stay":3},{"name":"Hip hinge","exercises":["rdl","dbrdl","stiff","backext"],"sets":3},{"name":"Single leg or quad isolation","exercises":["bss","lunge","legext","stepup"],"sets":3},{"name":"Hamstring curl","exercises":["seatedcurl","lyingcurl"],"sets":3},{"name":"Calves","exercises":["standcalf","seatcalf","presscalf","smithcalf"],"sets":4}]},
 "shoulders": {"name":"Shoulders & arms","main":["frontDelt","sideDelt","rearDelt","biceps","triceps"],"avoidRecentFrom":["chest","back"],"slots":[{"name":"Overhead press","exercises":["dbohp","bbohp","machohp","smithohp"],"sets":3,"stay":3},{"name":"Side shoulders","exercises":["cablelat","dblat","machlat","leanlat"],"sets":4},{"name":"Rear shoulders","exercises":["revpec","cablerear","facepull","dbrear"],"sets":3},{"name":"Biceps","exercises":["ezcurl","cablecurl","hammer","bayesian","preacher"],"sets":3},{"name":"Triceps","exercises":["ohcable","skull","rope","dipmach"],"sets":3}]},
-"glutes": {"name":"Glutes","main":["glutes","gluteMed"],"slots":[{"name":"Hip thrust","exercises":["hipthrust","machthrust","smiththrust"],"sets":3,"stay":3},{"name":"Squat or lunge","exercises":["bss","highpress","smithsquat","lunge","hack"],"sets":3},{"name":"Hip hinge","exercises":["rdl","gluteext","pullthrough"],"sets":3},{"name":"Hip abduction","exercises":["abdmach","abdcable"],"sets":3},{"name":"Kickback","exercises":["kickcable","kickmach"],"sets":3}]}
+"glutes": {"name":"Glutes","main":["glutes","gluteMed"],"slots":[{"name":"Hip thrust","exercises":["hipthrust","machthrust","smiththrust"],"sets":3,"stay":3},{"name":"Squat or lunge","exercises":["bss","highpress","smithsquat","lunge","hack"],"sets":3},{"name":"Hip hinge","exercises":["rdl","gluteext","pullthrough"],"sets":3},{"name":"Hip abduction","exercises":["abdmach","abdcable"],"sets":3},{"name":"Kickback","exercises":["kickcable","kickmach"],"sets":3}]},
+"core": {"name":"Abs & lower back","extra":true,"main":["abs","lowerBack"],"slots":[{"name":"Abs","exercises":["cablecrunch"],"sets":3},{"name":"Lower back","exercises":["backext"],"sets":3}]}
 },
 "exercises": {
 "bench": {"name":"Barbell bench press","reps":"6–10","main":["chest"],"helps":["triceps","frontDelt"]},
@@ -16,7 +17,7 @@
 "incbb": {"name":"Incline barbell press","reps":"6–10","main":["chest"],"helps":["frontDelt","triceps"]},
 "incmach": {"name":"Incline machine press","reps":"8–12","main":["chest"],"helps":["frontDelt","triceps"]},
 "incsmith": {"name":"Incline Smith press","reps":"8–12","main":["chest"],"helps":["frontDelt","triceps"]},
-"dip": {"name":"Weighted dip","reps":"6–10","main":["chest","triceps"],"helps":["frontDelt"],"addedKg":true},
+"dip": {"name":"Weighted dip","reps":"6–10","main":["chest","triceps"],"helps":["frontDelt"],"addedKg":true,"body":1},
 "cablefly": {"name":"Cable fly, mid height","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
 "lowfly": {"name":"Low-to-high cable fly","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
 "pecdeck": {"name":"Pec deck","reps":"10–15","main":["chest"],"helps":["frontDelt"]},
@@ -32,7 +33,7 @@
 "latwide": {"name":"Lat pulldown (wide grip)","reps":"6–10","main":["lats"],"helps":["upperBack","biceps"]},
 "latclose": {"name":"Lat pulldown (close neutral grip)","reps":"6–10","main":["lats"],"helps":["biceps","upperBack"]},
 "latmach": {"name":"Machine pulldown","reps":"6–10","main":["lats"],"helps":["biceps","upperBack"]},
-"pullup": {"name":"Pull-up","reps":"6–10","main":["lats"],"helps":["biceps","upperBack","forearms"],"addedKg":true},
+"pullup": {"name":"Pull-up","reps":"6–10","main":["lats"],"helps":["biceps","upperBack","forearms"],"addedKg":true,"body":1,"also":["chin-up"]},
 "csdbrow": {"name":"Chest-supported dumbbell row","reps":"8–12","main":["upperBack","lats"],"helps":["biceps","rearDelt"],"dumbbell":true},
 "bbrow": {"name":"Barbell row","reps":"6–10","main":["upperBack","lats"],"helps":["biceps","rearDelt","lowerBack"],"move":"bent-over row"},
 "tbar": {"name":"Chest-supported T-bar row","reps":"6–10","main":["upperBack","lats"],"helps":["biceps","rearDelt"]},
@@ -57,7 +58,7 @@
 "rdl": {"name":"Romanian deadlift","reps":"6–10","main":["hamstrings","glutes"],"helps":["lowerBack","forearms"]},
 "dbrdl": {"name":"Dumbbell Romanian deadlift","reps":"8–12","main":["hamstrings","glutes"],"helps":["lowerBack","forearms"],"dumbbell":true},
 "stiff": {"name":"Stiff-leg deadlift","reps":"6–10","main":["hamstrings","glutes"],"helps":["lowerBack","forearms"]},
-"backext": {"name":"Weighted 45° back extension","reps":"10–15","main":["hamstrings","glutes"],"helps":["lowerBack"]},
+"backext": {"name":"Back extension","reps":"10–15","main":["hamstrings","glutes"],"helps":["lowerBack"],"body":0.6,"also":["hyperextension","45°","Roman chair"]},
 "bss": {"name":"Bulgarian split squat","reps":"8–12 per leg","main":["quads","glutes"],"helps":["adductors","hamstrings"],"dumbbell":true},
 "lunge": {"name":"Walking lunge","reps":"10–12 per leg","main":["quads","glutes"],"helps":["adductors","hamstrings"],"dumbbell":true},
 "legext": {"name":"Leg extension","reps":"10–15","main":["quads"],"helps":[]},
@@ -84,11 +85,12 @@
 "machthrust": {"name":"Hip thrust machine","reps":"8–12","main":["glutes"],"helps":["hamstrings","quads"]},
 "smiththrust": {"name":"Smith machine hip thrust","reps":"8–12","main":["glutes"],"helps":["hamstrings","quads"]},
 "highpress": {"name":"Leg press, feet high and wide","reps":"10–15","main":["glutes","quads"],"helps":["adductors","hamstrings"]},
-"gluteext": {"name":"Glute-focused 45° back extension","reps":"10–15","main":["glutes"],"helps":["hamstrings","lowerBack"]},
+"gluteext": {"name":"Glute-focused back extension","reps":"10–15","main":["glutes"],"helps":["hamstrings","lowerBack"],"body":0.6,"also":["hyperextension","45°"]},
 "pullthrough": {"name":"Cable pull-through","reps":"12–15","main":["glutes"],"helps":["hamstrings","lowerBack"]},
 "abdmach": {"name":"Hip abduction machine","reps":"12–20","main":["gluteMed"],"helps":["glutes"]},
 "abdcable": {"name":"Cable hip abduction","reps":"12–20","main":["gluteMed"],"helps":["glutes"]},
 "kickcable": {"name":"Cable glute kickback","reps":"12–15 per leg","main":["glutes"],"helps":["hamstrings"]},
-"kickmach": {"name":"Glute kickback machine","reps":"12–15","main":["glutes"],"helps":["hamstrings"]}
+"kickmach": {"name":"Glute kickback machine","reps":"12–15","main":["glutes"],"helps":["hamstrings"]},
+"cablecrunch": {"name":"Cable crunch","reps":"10–15","main":["abs"],"helps":["obliques"],"also":["kneeling crunch","rope crunch"]}
 }
 }

@@ -108,7 +108,7 @@ row and one-arm dumbbell row.
 | # | Slot | Options (reps) |
 |---|---|---|
 | 1 | Heavy squat | Back squat (6–10) · Hack squat (6–10) · Leg press (8–12) · Smith machine squat (6–10) |
-| 2 | Hip hinge | Romanian deadlift (6–10) · Dumbbell Romanian deadlift (8–12) · Stiff-leg deadlift (6–10) · Weighted 45° back extension (10–15) |
+| 2 | Hip hinge | Romanian deadlift (6–10) · Dumbbell Romanian deadlift (8–12) · Stiff-leg deadlift (6–10) · Back extension* (10–15) |
 | 3 | Single leg or quad isolation | Bulgarian split squat (8–12 per leg) · Walking lunge (10–12 per leg) · Leg extension (10–15) · Step-up (8–12 per leg) |
 | 4 | Hamstring curl | Seated leg curl (10–15) · Lying leg curl (10–15) |
 | 5 | Calves | Standing calf raise (10–15) · Seated calf raise (12–20) · Calf press on the leg press (10–15) · Smith machine calf raise (10–15) |
@@ -133,14 +133,40 @@ row and one-arm dumbbell row.
 |---|---|---|
 | 1 | Hip thrust | Barbell hip thrust (8–12) · Hip thrust machine (8–12) · Smith machine hip thrust (8–12) |
 | 2 | Squat or lunge | Bulgarian split squat (8–12 per leg) · Leg press, feet high and wide (10–15) · Smith machine squat (8–12) · Walking lunge (10–12 per leg) · Hack squat (8–12) |
-| 3 | Hip hinge | Romanian deadlift, barbell or dumbbell (8–12) · Glute-focused 45° back extension (10–15) · Cable pull-through (12–15) |
+| 3 | Hip hinge | Romanian deadlift, barbell or dumbbell (8–12) · Glute-focused back extension* (10–15) · Cable pull-through (12–15) |
 | 4 | Hip abduction | Hip abduction machine, leaning forward (12–20) · Cable hip abduction (12–20) |
 | 5 | Kickback | Cable glute kickback (12–15 per leg) · Glute kickback machine (12–15) |
 
-\* Bodyweight exercises (pull-up, dip) are logged as added kg. 0 means bodyweight only, and on an
-assisted machine the assistance is typed as a minus, e.g. −20.
+\* These lift the body. The kg is what is added or held: 0 means nothing extra. See "Exercises that
+lift the body" below. Pull-ups and dips on an assisted machine are switched to "Assisted", and the
+help is typed as a plain number.
 
 ---
+
+## Abs & lower back (extras)
+
+These are in no generated session. They are added by hand with "+ Add exercise", on any day.
+
+| Group | Exercises (reps) |
+|---|---|
+| Abs | Cable crunch (10–15) |
+| Lower back | Back extension* (10–15), the same exercise as in the Legs hip hinge slot |
+
+## Exercises that lift the body
+
+Marked with * above. The kg typed is what is held or added, and 0 means nothing extra. With the
+body weight filled in, the app adds the part of the body that the exercise lifts and shows the real
+weight under the kg field.
+
+| Exercise | Share of the body weight | Why |
+|---|---|---|
+| Back extension, glute-focused back extension | 60% | Head, trunk and arms turn around the hips. They are 60% of the body in men and 58% in women. |
+| Pull-up, weighted dip | 100% | The whole body hangs from the hands. |
+
+- **Example:** at 80 kg, a back extension with a 10 kg plate is 48 + 10 = 58 kg.
+- **On an assisted machine** the help is taken off: 80 − 20 = 60 kg.
+- **Other exercises** where the body adds to the load, such as squats, lunges and calf raises, are
+  logged as the weight on the bar or in the hands only. That is the usual way to log them.
 
 ## Sample sessions
 
@@ -153,7 +179,7 @@ heavy-lift rule. All other slots change.
 | Back & biceps | Lat pulldown (wide) · Chest-supported dumbbell row · Straight-arm cable pulldown · Incline dumbbell curl · Hammer curl | Lat pulldown (wide) · Barbell row · One-arm cable pulldown · Bayesian cable curl · EZ-bar curl |
 | Legs | Hack squat · Romanian deadlift · Bulgarian split squat · Seated leg curl · Standing calf raise | Hack squat · Dumbbell Romanian deadlift · Leg extension · Lying leg curl · Seated calf raise |
 | Shoulders & arms | Seated dumbbell shoulder press · Cable lateral raise · Reverse pec deck · Cable curl · EZ-bar skull crusher | Seated dumbbell shoulder press · Dumbbell lateral raise · Face pull · Preacher curl · Rope pushdown |
-| Glutes (draft) | Barbell hip thrust · Bulgarian split squat · Romanian deadlift · Hip abduction machine · Cable glute kickback | Barbell hip thrust · Leg press (feet high) · 45° back extension · Cable hip abduction · Glute kickback machine |
+| Glutes (draft) | Barbell hip thrust · Bulgarian split squat · Romanian deadlift · Hip abduction machine · Cable glute kickback | Barbell hip thrust · Leg press (feet high) · Back extension · Cable hip abduction · Glute kickback machine |
 
 ## How much each muscle gets
 
@@ -205,6 +231,12 @@ a week.
   - calf raises in the stretched part of the movement (Kassiano et al., 2023)
 - **Glutes:** squats grew the glutes about as much as hip thrusts (Plotkin et al., 2023). That's why
   the Glutes area has both.
+- **Back extension:** on a 45° bench it worked the hamstrings more than a Romanian deadlift, the
+  glutes about as much, and the lower back the same ("Comparison of Muscle Activity in Three
+  Single-Joint, Hip Extension Exercises in Resistance-Trained Women", Journal of Sports Science and
+  Medicine, 2021). That's why it is a hip hinge with the lower back working too.
+- **How much of the body a back extension lifts:** head 6.9%, trunk 43.5% and each arm 4.9% of the
+  body mass in men, together 60%. In women 58% (de Leva, 1996).
 
 ---
 
@@ -214,7 +246,8 @@ a week.
 2. **Exercise list:** every exercise stays in. Ones you don't want can be removed in the app with
    "Never suggest this again".
 3. **Pull-ups and dips:** logged as added kg (0 = bodyweight).
-4. **Abs:** none for now.
+4. **Abs:** none in the generated sessions. Cable crunch was added on 2026-12-23 as an extra to add
+   by hand.
 5. **Side shoulders and calves:** 4 sets by default, because the research favours more weekly sets.
 6. **Session length:** no short-session option. You add or remove exercises in the app instead.
 7. **Your girlfriend's areas:** she ticks her own from the five areas in the app (Phase 3). Still

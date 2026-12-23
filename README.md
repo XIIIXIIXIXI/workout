@@ -5,36 +5,33 @@ builds a balanced session from research-based rules. It shows the kg × reps fro
 exercise, so we never forget and can keep progressing. It isn't for the App Store: it's a web app
 added to the Home Screen.
 
-**Status (2026-12-21):**
+**Status (2026-12-22):**
 
 | Phase | What | Status |
 |---|---|---|
 | 0 | Exercise list and rules | Done |
 | 1 | Design (UI check) | Done: the Clean list design was chosen |
 | 2 | Working app on my phone, no login | Done: online since 2026-12-21, tried and approved the same day |
-| 3 | Login and online storage, my girlfriend's profile | **Built, and the Firebase project is set up (2026-12-22). Next: paste the apiKey, push, then sign in on the phones** |
-| 4 | Extras | Later |
+| 3 | Login and online storage, my girlfriend's profile | **Online, and I am signed in on my phone (2026-12-22). Next: the three checks below, then it is done** |
+| 4 | Extras | Built: a clock for the workout (3.1), and real weight with the body weight, cable crunch and back extension (3.2). Next: push, and try them at the gym |
 
 **The app:** https://xiiixiixixi.github.io/workout/ (repository:
 https://github.com/XIIIXIIXIXI/workout)
 
 ## Next steps for Phase 3
 
-1. **Commit and push** the changes. The sign-in, the search in "Add exercise", the welcome screen
-   and
-   "My areas" only reach the phone with this push. The phone then needs to open the app twice: the
-   first time downloads the new version, the second time uses it.
-2. **Try the sign-in on the computer:** `node tools/serve.mjs`, open http://localhost:8080, then
-   Account & settings › Sign in with Google. It has to be port 8080: the sign-in and the apiKey
-   only accept that address and the app's own.
-3. **Export a backup on my phone first** (Backup & settings › Export backup), in case the first
-   sign-in goes wrong.
-4. **Sign in on my phone** and go through the Phase 3 phone checklist (below). The workouts that
-   are on the phone are uploaded to the account at the first sign-in.
-5. **My girlfriend:** she opens the address on her iPhone, adds it to the Home Screen, signs in with
+Pushed on 2026-12-22 (version 3.0), and signing in from the Home Screen app on my iPhone works.
+Three checks are left before Phase 3 counts as done:
+
+1. **The upload:** Account & settings says "All … workouts are stored in your account".
+2. **Delete and add again:** export a backup first, then delete the app from the Home Screen, add
+   it again and sign in. Everything is back. This is the "Done when" of Phase 3.
+3. **My girlfriend:** she opens the address on her iPhone, adds it to the Home Screen, signs in with
    her own Google account, and chooses her areas on the welcome screen.
-6. **Done when** we both use it, and the data is still there after the app is deleted from the Home
-   Screen and added again.
+
+To try the sign-in on the computer: `node tools/serve.mjs`, open http://localhost:8080, then
+Account & settings › Sign in with Google. It has to be port 8080: the sign-in and the apiKey only
+accept that address and the app's own.
 
 ## The Firebase project
 
@@ -230,8 +227,15 @@ new or different (the reasons are in `DECISIONS.md`):
 - **Today says where the workouts are kept:** in the account, waiting to be uploaded, or only on
   the phone.
 - **"Add exercise" has a search field.** It looks through every exercise, by name, slot or muscle.
+- **A clock in the top bar of a workout** shows how long the session has been going. The bar stays
+  in view while the page scrolls, and "Workout complete" says how long it took.
 - **Pull-ups and dips** have a switch "Added weight / Assisted", because the iPhone number keyboard
   has no minus key.
+- **Exercises that lift the body show the real weight.** With the body weight filled in (in the
+  exercise's card the first time, later in the settings), a back extension adds 60% of it and a
+  pull-up or dip all of it to the weight typed.
+- **"Abs & lower back" in "+ Add exercise":** cable crunch and back extension, to add by hand on
+  any day. They are in no generated session.
 - **Dumbbell hints** say "try the next dumbbell up" instead of naming a weight.
 - **A new exercise** needs its kg typed once: the next sets take the kg of the set above when
   ticked.

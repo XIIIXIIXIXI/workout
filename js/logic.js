@@ -14,6 +14,18 @@ export const num = (v) => parseFloat(String(v).replace(',', '.'));
 export const kgText = (n) => String(Math.round(n * 100) / 100).replace('-', '−');
 export const many = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
+// A running clock for a stretch of time in milliseconds: 0:07, 23:41, 1:05:09
+export function clockText(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), two = (n) => String(n).padStart(2, '0');
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
+}
+// The same stretch in words, for a finished workout: 1 min, 52 min, 1 h 5 min
+export function durationText(ms) {
+  const min = Math.max(1, Math.round(ms / 60000));
+  return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+}
+
 export function rules(db) {
   const EX = db.exercises, AREAS = db.areas, MUSCLES = db.muscles;
   const range = (id) => EX[id].reps.match(/\d+/g).map(Number);

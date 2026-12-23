@@ -133,7 +133,7 @@ The full list and the research behind it are in `EXERCISES.md`. Agreed 2026-12-2
   changes. The other exercises change every time.
 - **Every exercise stays in the list.** Unwanted ones are removed in the app with "Never suggest
   this again".
-- **No abs exercises** for now.
+- **No abs exercises** for now. (Changed on 2026-12-23: cable crunch can be added by hand.)
 - **No short-session option.** Exercises are added or removed in the app instead.
 
 ## Smaller rules (seen and approved in the prototype)
@@ -232,7 +232,8 @@ Decided while building the app. Each one can be changed if it feels wrong in use
 
 ## Phase 3 build (2026-12-21)
 
-Decided while building the account. The real sign-in is not tried yet: see "Not tested" below.
+Decided while building the account. What has been tried on the real account is under "Tested on
+the real account" below.
 
 ### The phone and the account
 
@@ -302,12 +303,58 @@ Decided while building the account. The real sign-in is not tried yet: see "Not 
 - **The tests never touch the real project.** The test server leaves it out (`--no-account`), and
   the account click-through uses a stand-in.
 
-### Not tested
+### Tested on the real account
 
-- **The real Google sign-in and the real database.** Everything about the account was tested
-  against a stand-in, and the Firebase files were only checked to start up. Java isn't installed on
-  this computer, so Firebase's own test server couldn't be used.
-- **The sign-in inside the iPhone Home Screen app.** This is the first thing to try on the phone.
+- **Signing in from the iPhone Home Screen app works** (2026-12-22, my phone). The trip to Google
+  and back was the biggest risk of this design, and it holds.
+- **Still to check:** that the workouts arrive in the account, that everything comes back after the
+  app is deleted and added again, and a second Google account on the other phone.
+- **The automatic tests still use a stand-in** for Google and Firebase. Java isn't installed on this
+  computer, so Firebase's own test server can't be used. A change to the sign-in or to
+  `js/cloud.js` has to be tried by hand on the real account.
+
+## Phase 4: the workout clock (2026-12-22)
+
+I asked for a timer at the top that shows how long the current session has been going, and no rest
+timer yet.
+
+- **The clock starts when the workout is started** and shows the time since then, as 23:41, or
+  1:05:09 after an hour. It goes by the start time, so it is right again after the app was closed
+  or in the background.
+- **It is in the middle of the workout's top bar,** between "Today" and "… of … done". That bar now
+  stays in view while the page scrolls, so the clock can always be seen. In the prototype the bar
+  scrolled away.
+- **"Workout complete" says how long it took,** from the start to the last ticked set.
+- **Nothing new is stored.** A finished workout already had its start time and the time of its last
+  set.
+- **No rest timer, no pause.** Both can be added to the clock later.
+
+Found while testing this: a set ticked without numbers ringed its empty fields in blue instead of
+red when it was the current set. Fixed.
+
+## Phase 4: body weight, back extension and cable crunch (2026-12-23)
+
+I asked for the back extension and cable crunches, and for the app to work out the real weight of
+exercises like the back extension: I type the weight in my hand as usual, and the app adds the part
+of my body weight that the exercise lifts.
+
+- **Body weight is a setting,** asked for in the card of the first exercise that needs it, and
+  changed under settings. It is part of the profile, so each of us has our own.
+- **The share of the body weight** is 60% for back extensions and 100% for pull-ups and dips. The
+  60% comes from measurements of body parts: head, trunk and arms are 60% of the body in men and 58%
+  in women. The app uses 60% for both of us.
+- **The real weight is shown under the kg field** of each set, and on "Workout complete". What is
+  typed and stored stays the weight in the hand, so the progression hint and "last time" work as
+  before.
+- **The body weight of the day is stored with the exercise,** because it changes over the years.
+- **Squats, lunges and calf raises are left as they are:** logged by the weight on the bar or in
+  the hands, which is how they are usually logged.
+- **The back extension already existed** as "Weighted 45° back extension" in the Legs hip hinge
+  slot. It is renamed "Back extension", and is also found by searching "hyperextension". Its
+  history is kept.
+- **Extras:** a group "Abs & lower back" with cable crunch and the back extension. It is always
+  listed in "+ Add exercise", is in no generated session, and is not an area to choose.
+- **Not decided:** whether abs should get a place in the generated sessions.
 
 ## Open questions
 

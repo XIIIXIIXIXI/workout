@@ -84,11 +84,12 @@ that is built. The choices made while building are in `DECISIONS.md` under "Phas
 
 ## Phase 3: Accounts and safe storage (the real version)
 
-**Status: built and tested on the computer with a stand-in for the account (2026-12-21), and the
-Firebase project is set up (2026-12-22).** Still open, in this order: push, try the sign-in on the
-computer, sign in on my phone and go through the Phase 3 phone checklist, then my girlfriend's
-phone. The steps are in `README.md`, and the choices made while building are in `DECISIONS.md`
-under "Phase 3 build". The real sign-in has not been tried yet.
+**Status: online, and I am signed in on my phone (2026-12-22).** The Firebase project is set up
+and version 3.0 is pushed. Not done yet: the "Done when" below asks for both of us using it and for
+the data surviving a delete and reinstall. Open are three checks: the workouts are in the account,
+everything comes back after the app is deleted and added again, and my girlfriend's phone. The
+steps are in `README.md`, and the choices made while building are in `DECISIONS.md` under "Phase 3
+build".
 
 **Goal:** data kept safe for years, and two users.
 
@@ -112,10 +113,19 @@ Both extras planned here were built in Phase 2, because the approved prototype a
 - **Progression hint**, e.g. "try 57.5 kg". It starts to show once an exercise has history.
 - **"Never suggest this again"** for exercises I dislike.
 
-Phase 4 is kept for what comes up while using the app.
+Phase 4 is kept for what comes up while using the app:
+
+- **A clock for the workout** in the top bar, showing how long the session has been going. Built
+  on 2026-12-22 (version 3.1). Open: try it at the gym.
+- **A rest timer** is not wanted yet. It can be added to the clock later.
+- **Real weight for exercises that lift the body:** with the body weight filled in, a back
+  extension counts 60% of it and a pull-up or dip all of it, on top of the weight typed. Built on
+  2026-12-23 (version 3.2).
+- **Cable crunch and back extension** can be added by hand on any day, from a group of extras.
+  Built on 2026-12-23.
 
 ## Later or maybe
 
 - History and graphs for each exercise
-- Rest timer
+- Rest timer (asked about on 2026-12-22: not yet)
 - Nicer design
